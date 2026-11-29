@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pinkie Reborn
+Comment=Native port of the Amiga game
+Exec=pinkie
+Icon=pinkie
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=Amiga;Platformer;

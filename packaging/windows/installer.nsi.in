@@ -1,0 +1,59 @@
+Unicode True
+!include "MUI2.nsh"
+!include "x64.nsh"
+!ifndef PACKAGE_DIR
+  !error "PACKAGE_DIR must point at the complete portable tree"
+!endif
+!ifndef OUTPUT_FILE
+  !error "OUTPUT_FILE must name the setup executable"
+!endif
+!ifndef UNINSTALL_FILES
+  !error "UNINSTALL_FILES must name the generated file list"
+!endif
+!define APP_VERSION "@PROJECT_VERSION@"
+Name "Pinkie Reborn"
+VIProductVersion "${APP_VERSION}.0"
+VIAddVersionKey "ProductName" "Pinkie Reborn"
+VIAddVersionKey "FileVersion" "${APP_VERSION}"
+VIAddVersionKey "ProductVersion" "${APP_VERSION}"
+VIAddVersionKey "LegalCopyright" "Copyright 2026 Pinkie Reborn contributors"
+VIAddVersionKey "FileDescription" "Pinkie Reborn setup"
+OutFile "${OUTPUT_FILE}"
+InstallDir "$LOCALAPPDATA\Programs\Pinkie Reborn"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+!define MUI_ABORTWARNING
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
+Function .onInit
+  ${IfNot} ${RunningX64}
+    MessageBox MB_ICONSTOP "This build requires 64-bit Windows."
+    Abort
+  ${EndIf}
+FunctionEnd
+Section "Pinkie Reborn"
+  SetOutPath "$INSTDIR"
+  File /r "${PACKAGE_DIR}\*"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  CreateDirectory "$SMPROGRAMS\Pinkie Reborn"
+  CreateShortcut "$SMPROGRAMS\Pinkie Reborn\Pinkie Reborn.lnk" "$INSTDIR\bin\pinkie.exe"
+  CreateShortcut "$SMPROGRAMS\Pinkie Reborn\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn" "DisplayName" "Pinkie Reborn"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn" "DisplayVersion" "${APP_VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn" "InstallLocation" "$INSTDIR"
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn" "NoModify" 1
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn" "NoRepair" 1
+SectionEnd
+Section "Uninstall"
+  Delete "$SMPROGRAMS\Pinkie Reborn\Pinkie Reborn.lnk"
+  Delete "$SMPROGRAMS\Pinkie Reborn\Uninstall.lnk"
+  RMDir "$SMPROGRAMS\Pinkie Reborn"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn"
+  !include "${UNINSTALL_FILES}"
+SectionEnd

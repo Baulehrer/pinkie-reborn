@@ -1,0 +1,17 @@
+# Private original disks, extracted game data and analysis artifacts
+/work/
+/Pinkie-Corpus/
+/assets/
+/tests/data/
+/dist/
+*.adf
+*.adz
+*.hdf
+*.rom
+*.zip
+
+# Local builds and Python environments
+/build/
+/venv/
+__pycache__/
+*.pyc
