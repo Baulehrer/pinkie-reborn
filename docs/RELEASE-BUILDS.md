@@ -45,9 +45,9 @@ a release. The draft step waits for both Linux architectures and Windows to pass
 
 ## Verification status
 
-[CI run 46360557144](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46360557144)
+[CI run 46377460098](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46377460098)
 passed on 30 November 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
-All 17 public checks passed on each platform. The five native release files were
+All 20 public checks passed on each platform. The five native release files were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
 the archives were checked for original game data and the expected architectures.
@@ -56,17 +56,20 @@ On Linux, the production build also passed the installed-runtime check. The
 portable archive and AppImage started with privately imported data after
 relocation into a Unicode path. Short scene checks covered two worlds, a boss
 and the ending; automatic saved-import discovery and output replacement passed.
-The actual Ubuntu CI archive also rendered a world in an isolated X11 window.
+The earlier Ubuntu CI archive also rendered a world in an isolated X11 window.
+The refreshed archive passes a fresh RNX import and short scene starts; its
+imported sample buffer is byte-identical to the RNX source samples. The refreshed
+AppImage also starts a RNX world using the saved import.
 The workflow passed Actionlint validation.
 
-The current RNX extension passes 20 local public checks, complete conversion for
-all 22 private disk variants, and targeted ASan/UBSan checks. The original
-143-file reference remains byte-identical. The graphical RNX import, saved-import
-discovery and short world/boss/ending starts were exercised locally. Native
-platform builds are being refreshed for this extension. The Windows job now also
-checks silent installation and uninstallation in a Unicode path while preserving
-unrelated files. The browser build remains unfinished. No final release has been
-published.
+The RNX extension passes all 20 public checks on all three CI platforms, complete
+conversion for all 22 private disk variants, and four targeted ASan/UBSan checks.
+The original 143-file reference remains byte-identical; 36,000 original sound
+states also pass their regression comparison. The graphical RNX import,
+saved-import discovery and short world/boss/ending starts were exercised locally.
+The Windows CI job passes silent installation, executable startup and
+uninstallation in a Unicode path while preserving unrelated files and saved data.
+The browser build remains unfinished. No final release has been published.
 
 The public project tree contains no legacy analysis corpus or reference fixtures.
 Those remain in a separate private development archive. The default CTest suite
