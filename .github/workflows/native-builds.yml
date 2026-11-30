@@ -174,7 +174,7 @@ jobs:
           path: artifacts
       - name: Create SHA256SUMS
         working-directory: artifacts
-        run: sha256sum Pinkie-Reborn-* > SHA256SUMS
+        run: sha256sum Pinkie-Reborn-* Pinkie-Reborn.html > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SHA256SUMS
@@ -198,4 +198,4 @@ jobs:
           else
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --prerelease --title "Pinkie Reborn $RELEASE_TAG — native preview" --notes-file packaging/release-notes.md
           fi
-          gh release upload "$RELEASE_TAG" artifacts/Pinkie-Reborn-* artifacts/SHA256SUMS --clobber
+          gh release upload "$RELEASE_TAG" artifacts/Pinkie-Reborn-* artifacts/Pinkie-Reborn.html artifacts/SHA256SUMS --clobber
