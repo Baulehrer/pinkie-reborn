@@ -45,18 +45,23 @@ a release. The draft step waits for both Linux architectures and Windows to pass
 
 ## Verification status
 
-Locally verified on Linux: atomic settings/output replacement, Unicode paths,
-public import tests, installed-runtime/CLI checks, data-free portable archive and
-AppImage construction. Both package forms started the imported ending scene and
-replaced JSON/PPM outputs in a directory containing spaces and Unicode characters.
+[CI run 46360557144](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46360557144)
+passed on 30 November 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
+All 17 public checks passed on each platform. The five native release files were
+built, their packaged command-line startup checks passed, and `SHA256SUMS` was
+generated. The downloaded files were independently checked against those hashes;
+the archives were checked for original game data and the expected architectures.
+
+On Linux, the production build also passed the installed-runtime check. The
+portable archive and AppImage started with privately imported data after
+relocation into a Unicode path. Short scene checks covered two worlds, a boss
+and the ending; automatic saved-import discovery and output replacement passed.
+The actual Ubuntu CI archive also rendered a world in an isolated X11 window.
 The workflow passed Actionlint validation.
 
-Windows compilation/runtime, Windows installer execution and ARM64 compilation
-are **not yet verified**: their actual GitHub jobs still need to run after the
-repository's publication audit and push. The locally built Linux test packages
-use the host's libraries; they do not replace the pending Ubuntu-baseline CI build.
-RNX graphics support remains a separate game-compatibility gap.
-
+The Windows installer compiled successfully; an interactive install/uninstall
+has not been exercised. RNX graphics support and the browser build remain
+unfinished. No final release has been published.
 
 The public project tree contains no legacy analysis corpus or reference fixtures.
 Those remain in a separate private development archive. The default CTest suite
