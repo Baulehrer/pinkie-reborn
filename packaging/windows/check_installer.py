@@ -18,8 +18,12 @@ with tempfile.TemporaryDirectory(prefix="pinkie installer ") as directory:
     external.parent.mkdir(parents=True)
     external.write_text("preserve imported data", encoding="utf-8")
     # NSIS consumes the unquoted remainder after its final /D= switch.
-    command = subprocess.list2cmdline([str(setup), "/S"]) + " /D=" + str(destination)
-    subprocess.run(command, executable=str(setup), check=True, timeout=90)
+    # MinGW Python can return slash-separated paths; NSIS's /D parser requires
+    # native Windows path notation to recognize an absolute destination.
+    native_setup = str(setup).replace("/", "\\")
+    native_destination = str(destination).replace("/", "\\")
+    command = subprocess.list2cmdline([native_setup, "/S"]) + " /D=" + native_destination
+    subprocess.run(command, executable=native_setup, check=True, timeout=90)
     binary = destination / "bin/pinkie.exe"
     uninstaller = destination / "Uninstall.exe"
     unrelated = destination / "keep-my-file.txt"
