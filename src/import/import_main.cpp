@@ -8,7 +8,7 @@ int main(int argc,char** argv) {
     if(argc!=6 || std::string(argv[1])!="--output") {
         std::cerr<<"Usage: pinkie-import --output NEW_FOLDER DISK.adf DISK.adf DISK.adf\n"
                     "Imports local game data without modifying disks or replacing an existing folder.\n"
-                    "Original/PDY/Backlash/Mailman layouts are supported; RNX graphics are pending.\n";return argc==2 && std::string(argv[1])=="--help"?0:2;
+                    "Original/PDY/Backlash/Mailman and known RNX layouts are supported.\n";return argc==2 && std::string(argv[1])=="--help"?0:2;
     }
     try {
         std::array<Bytes,3> images;std::array<AdfInput,3> inputs;

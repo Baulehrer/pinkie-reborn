@@ -25,6 +25,7 @@ int main(int argc,char** argv) {
         std::array<const Candidate*,3> baseline{};
         for(const auto& disk : corpus)baseline[disk.role]=&disk;
         for(auto disk : baseline)if(!disk)throw std::runtime_error("Corpus needs at least one disk of each role");
+        size_t complete=0;
         for(const auto& disk : corpus) {
             auto selected=baseline;selected[disk.role]=&disk;
             std::array<AdfInput,3> inputs;
@@ -37,8 +38,14 @@ int main(int argc,char** argv) {
                 Bytes record;
                 if(!convert_level(files,name,record,error))throw std::runtime_error(disk.name+": "+error);
             }
+            // Validate graphics, audio and presentation as well as level records.
+            Files resources;
+            if(!convert_gameplay_resources(output,resources,error))throw std::runtime_error(disk.name+": "+error);
+            if(resources.size()!=143 || !resources.contains("s1/engine.bin"))throw std::runtime_error("Incomplete runtime resource set");
+            ++complete;
         }
         std::cout<<corpus.size()<<" ADF variants validated in shuffled complete sets; all 50 level records converted per set\n";
+        std::cout<<complete<<" complete 143-file resource conversions passed\n";
         return 0;
     } catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}
 }

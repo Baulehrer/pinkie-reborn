@@ -59,9 +59,14 @@ and the ending; automatic saved-import discovery and output replacement passed.
 The actual Ubuntu CI archive also rendered a world in an isolated X11 window.
 The workflow passed Actionlint validation.
 
-The Windows installer compiled successfully; an interactive install/uninstall
-has not been exercised. RNX graphics support and the browser build remain
-unfinished. No final release has been published.
+The current RNX extension passes 19 local public checks, complete conversion for
+all 22 private disk variants, and targeted ASan/UBSan checks. The original
+143-file reference remains byte-identical. The graphical RNX import, saved-import
+discovery and short world/boss/ending starts were exercised locally. Native
+platform builds are being refreshed for this extension. The Windows job now also
+checks silent installation and uninstallation in a Unicode path while preserving
+unrelated files. The browser build remains unfinished. No final release has been
+published.
 
 The public project tree contains no legacy analysis corpus or reference fixtures.
 Those remain in a separate private development archive. The default CTest suite

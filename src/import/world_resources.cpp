@@ -1,5 +1,6 @@
 #include "world_resources.hpp"
 #include "rnc.hpp"
+#include "resource_image.hpp"
 #include "presentation_resources.hpp"
 #include <algorithm>
 #include <array>
@@ -94,13 +95,15 @@ Bytes frames(const Files& files,const Bytes& original,int section,bool static_on
         }
     }
     const View image{original};Bytes headers,pixels;uint32_t count=0,index=0;
-    for(size_t at=0;at+22<original.size();at+=2) {
+    for(size_t at=0;at+22<std::min(original.size(),original_image_size);at+=2) {
         const auto marker=image.number(at+10,2),stride=image.number(at+16,2);
         if(!((marker==0xf4 && stride==20)||(marker==0xf6 && stride==10)||(marker==0xf2 && stride==30)))continue;
         const auto gfx=image.number(at,4),mask=image.number(at+4,4),height=image.number(at+12,4);
-        if(height<1 || height>64 || gfx>=0xa8468 || mask>=0xa8468)continue;
+        const bool pooled=gfx>=original_image_size && gfx<original.size();
+        if(height<1 || height>64 || gfx>=original.size() || mask>=original.size() ||
+           (!pooled && (gfx>=0xa8468 || mask>=0xa8468)))continue;
         const auto current=index++;const size_t size=stride*height;
-        if(gfx>=0x212c8) {
+        if(gfx>=0x212c8 && !pooled) {
             auto owner=std::find_if(buffers.begin(),buffers.end(),[&](const auto& b){return gfx>=b.gfx && gfx+size<=b.end && stride==b.width/8*5;});
             if(owner==buffers.end())continue;
             require(mask==owner->mask+(gfx-owner->gfx)/5,"Sprite mask contradicts loader layout");
@@ -149,6 +152,12 @@ Bytes shared(const DiskSet& source,const std::string& name) {
     if(!decode_resource(*bytes,decoded,error))throw std::runtime_error(name+": "+error);
     return decoded;
 }
+Bytes optional_music(const DiskSet& source,const std::string& name,const std::string& primary={}) {
+    if(find_shared_resource(source,name))return shared(source,name);
+    if(!primary.empty() && find_shared_resource(source,primary))return shared(source,primary);
+    if(find_shared_resource(source,"intro.mod"))return shared(source,"intro.mod");
+    return shared(source,"world1.mod");
+}
 
 }
 bool convert_level(const Files& source,const std::string& name,Bytes& record,std::string& error) {
@@ -157,8 +166,7 @@ bool convert_level(const Files& source,const std::string& name,Bytes& record,std
 }
 bool convert_world_resources(const DiskSet& source,Files& output,std::string& error) {
     try {
-        require(source.game.layout==GameLayout::Original,"RNX graphics resource profile is not implemented yet");
-        const auto memory=link_game_hunks(source.game);const View image{memory};
+        const auto memory=make_resource_image(source.game);const View image{memory};
         Bytes physics;magic(physics,"PKPH");append(physics,image.slice(0x6ea86,240));physics.insert(physics.end(),16,0);
         append(physics,image.slice(0x6eb76,52));append(physics,image.slice(0x6eba6,52));append(physics,image.slice(0x6ebd6,208));
         const auto sfx=image.slice(0x871dc,0x90166-0x871dc);
@@ -202,7 +210,7 @@ bool convert_gameplay_resources(const DiskSet& source,Files& output,std::string&
     try {
         Files parsed;
         if(!convert_world_resources(source,parsed,error))return false;
-        const auto memory=link_game_hunks(source.game);const View image{memory};
+        const auto memory=make_resource_image(source.game);const View image{memory};
         // Shop palette selected by original level slot 98, exporter CPU entry 0x24e.
         const auto shop_map=shared(source,"shop.map"),shop_atlas=shared(source,"shoppic");
         require(shop_map.size()>=2 && shop_map.size()==2+size_t(shop_map[0])*shop_map[1],"Invalid shop map");
@@ -212,7 +220,7 @@ bool convert_gameplay_resources(const DiskSet& source,Files& output,std::string&
         append(room,std::span(shop_map).subspan(2));append(room,pens(shop_atlas,320,192));append(room,palette(image,0x97ee8));
         parsed["s1/shop_room.bin"]=std::move(room);auto collision=shared(source,"shop.col");
         require(collision.size()==240,"Invalid shop collision table");parsed["s1/shop_collision.bin"]=std::move(collision);
-        parsed["s1/SHOP.MOD"]=shared(source,"shop.mod");
+        parsed["s1/SHOP.MOD"]=optional_music(source,"shop.mod");
         struct Boss {size_t collision;int x,y,vx,vy;uint32_t init,phase,next;int delay;};
         const std::array<Boss,5> bosses{{
             {0x92c58,512,192,-192,112,0x68904,0x68fe8,0x68fe8,0},
@@ -266,12 +274,23 @@ bool convert_gameplay_resources(const DiskSet& source,Files& output,std::string&
             for(int section=0;section<5;++section)for(int kind=0;kind<2;++kind) {
                 const size_t table=mode==0?(kind==0?0x91748:0x9175c):(kind==0?0x9183e:0x91852);
                 const auto name="s1/music/"+std::string(kind==0?"level-":"boss-")+std::to_string(mode)+"-"+std::to_string(section)+".MOD";
-                parsed[name]=shared(source,filename(image,image.number(table+section*4,4)));
+                if(source.game.layout==GameLayout::Rnx)
+                    parsed[name]=shared(source,kind==0?"world"+std::to_string(section+1)+".mod":"w"+std::to_string(section+1)+"boss.mod");
+                else {
+                    const auto requested=filename(image,image.number(table+section*4,4));
+                    const auto primary=kind==0?"world"+std::to_string(section+1)+".mod":"w"+std::to_string(section+1)+"boss.mod";
+                    parsed[name]=optional_music(source,requested,primary);
+                }
             }
-            parsed["s1/music/shop-"+std::to_string(mode)+".MOD"]=shared(source,filename(image,mode==0?0x9178d:0x9179a));
-            parsed["s1/music/map-"+std::to_string(mode)+".MOD"]=shared(source,filename(image,mode==0?0x91770:0x9177f));
+            if(source.game.layout==GameLayout::Rnx) {
+                parsed["s1/music/shop-"+std::to_string(mode)+".MOD"]=optional_music(source,"shop.mod");
+                parsed["s1/music/map-"+std::to_string(mode)+".MOD"]=optional_music(source,"select.mod");
+            } else {
+                parsed["s1/music/shop-"+std::to_string(mode)+".MOD"]=optional_music(source,filename(image,mode==0?0x9178d:0x9179a),"shop.mod");
+                parsed["s1/music/map-"+std::to_string(mode)+".MOD"]=optional_music(source,filename(image,mode==0?0x91770:0x9177f),"select.mod");
+            }
         }
-        Bytes bank;magic(bank,"PKOD");append(bank,memory);
+        Bytes bank;magic(bank,"PKOD");append(bank,std::span(memory).first(original_image_size));
         parsed["s1/engine.bin"]=std::move(bank);
         add_presentation_resources(source,memory,parsed);
         output=std::move(parsed);error.clear();return true;

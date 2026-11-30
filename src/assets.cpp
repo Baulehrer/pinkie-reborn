@@ -1,5 +1,6 @@
 #include "assets.hpp"
 #include "original_data.hpp"
+#include "presentation_artwork.hpp"
 #include "platform_paths.hpp"
 
 #include <algorithm>
@@ -278,14 +279,8 @@ bool Assets::load_pack(const std::filesystem::path& dir, std::string& error) {
     const bool has_presentation=std::filesystem::exists(dir/"presentation.bin",room_error);
     if(room_error){error="cannot inspect presentation.bin";return false;}
     if(has_presentation){
-        constexpr size_t cells=320*224,stride=96+cells;
-        if(!read_file(dir/"presentation.bin",buf) || (buf.size()!=8+4*stride && buf.size()!=8+6*stride && buf.size()!=8+10*stride) || std::memcmp(buf.data(),"PKPR",4)!=0 || be16(buf.data()+4)!=320 || be16(buf.data()+6)!=224){error="presentation.bin: invalid header or length";return false;}
-        for(size_t index=0;index<(buf.size()-8)/stride;++index){
-            auto& screen=presentation_[index];const size_t start=8+index*stride;
-            for(size_t i=0;i<32;++i)screen.palette[i]={buf[start+i*3],buf[start+i*3+1],buf[start+i*3+2]};
-            screen.pens.assign(buf.begin()+start+96,buf.begin()+start+stride);
-            if(!valid_pens(screen.pens)){error="presentation.bin: invalid pen";return false;}
-        }
+        if(!read_file(dir/"presentation.bin",buf)){error="presentation.bin: cannot read file";return false;}
+        if(!read_presentation_artwork(buf,presentation_,error))return false;
     }
     title_={};
     const bool has_title=std::filesystem::exists(dir/"title.bin",room_error);

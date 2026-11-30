@@ -18,7 +18,12 @@ bool Presentation::step(const Assets& assets,bool activate){
         if((!last_life && !reaction && screen==3 && activate) || !--remaining)phase=2;
     }else{
         for(auto& color:colors)color=DisplayPalette::darken(color,changed);
-        if(!changed){if(last_life || reaction || ++screen==4){active=false;return true;}phase=0;remaining=250;}
+        if(!changed){
+            if(last_life || reaction){active=false;return true;}
+            do {++screen;} while(screen<4 && !assets.presentation_screen(screen));
+            if(screen>=4){active=false;return true;}
+            phase=0;remaining=250;
+        }
     }
     return false;
 }

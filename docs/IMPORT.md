@@ -4,10 +4,17 @@
 the game's resources. It never modifies the disks, runs their boot/crack/trainer
 code, or uploads them. No Python or emulator is needed for the import.
 
-Original, PDY, Backlash and Mailman program layouts are supported. RNX disk and
-level data can be read, but its different graphics layout is not supported yet;
-the importer reports this before creating an output folder. Demos, damaged disks
-and incomplete sets are not supported.
+Original, PDY, Backlash, Mailman and the tested RNX program layouts are supported.
+All 22 distinct local disk images pass complete 143-file resource conversion,
+including the five RNX disk-1 variants. Demos, damaged disks and incomplete sets
+are not supported. Unknown RNX program revisions are reported before any output
+folder is installed.
+
+RNX artwork, fonts and sound samples feed the same native gameplay engine.
+Missing opening cards are skipped, and optional music uses available tracks from
+your selected disks. RNX uses native `PINKIE..` progress passwords because it does
+not carry the later edition's password table. Later-edition imports retain their
+original passwords and their byte-identical resources.
 
 ## Import in the app
 

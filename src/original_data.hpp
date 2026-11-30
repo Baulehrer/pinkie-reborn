@@ -1,4 +1,5 @@
 #pragma once
+#include "game_data_format.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -11,7 +12,6 @@
 namespace pinkie {
 // Imported data only. No original game bytes are compiled into this bank.
 inline std::vector<uint8_t> original_data;
-inline constexpr size_t original_image_size = 846280;
 inline bool read_original_data(const std::filesystem::path& path,
                                std::vector<uint8_t>& result) {
     std::ifstream input(path, std::ios::binary | std::ios::ate);

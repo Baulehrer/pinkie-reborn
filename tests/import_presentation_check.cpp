@@ -5,6 +5,17 @@
 using namespace pinkie::import;
 void check(bool ok) {if(!ok)throw std::runtime_error("Presentation conversion check failed");}
 int main() {
+    Bytes planet(51200,0);planet[123]=77;
+    fit_planet_bitmap(planet,GameLayout::Rnx);check(planet.size()==44800 && planet[123]==77);
+    fit_planet_bitmap(planet,GameLayout::Original);check(planet.size()==44800);
+    auto reject_planet=[&](Bytes bad,GameLayout layout) {
+        const auto original=bad;bool rejected=false;
+        try {fit_planet_bitmap(bad,layout);}catch(const std::exception&) {rejected=true;}
+        check(rejected && bad==original);
+    };
+    reject_planet(Bytes(51200),GameLayout::Original);
+    planet.assign(51200,0);planet.back()=1;reject_planet(planet,GameLayout::Rnx);
+    reject_planet(Bytes(44801),GameLayout::Rnx);
     Bytes image(0x80600,0);image[0x8054a]='A';image[0x8054b]='B';
     for(size_t row=0;row<16;++row)for(size_t plane=0;plane<4;++plane) {
         image[0x7c0da+row*4+plane]=0x80>>plane;

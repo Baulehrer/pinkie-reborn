@@ -188,8 +188,10 @@ bool Game::open_title(){
     ending.active=false;ending_message=-1;demo_active=false;paused=fading=false;player.sound_event=0;return true;
 }
 bool Game::open_presentation(){
-    if(!base_assets || !base_assets->presentation_screen(0) || !open_title())return false;
-    presentation.active=true;return true;
+    if(!base_assets)return false;
+    int first=0;while(first<4 && !base_assets->presentation_screen(first))++first;
+    if(first==4 || !open_title())return false;
+    presentation={};presentation.screen=first;presentation.active=true;return true;
 }
 bool Game::begin_campaign(bool demo){
     size_t start=catalog_.size();

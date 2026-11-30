@@ -26,8 +26,13 @@ Bytes pixels(std::span<const uint8_t> planar) {
     return out;
 }
 Bytes resource(const DiskSet& source,const std::string& name) {
-    auto raw=find_shared_resource(source,name);check(raw,"Missing presentation resource");
-    Bytes decoded;std::string error;if(!decode_resource(*raw,decoded,error))throw std::runtime_error(name+": "+error);return decoded;
+    auto raw=find_shared_resource(source,name);
+    if(!raw && name=="select.mod")raw=find_shared_resource(source,"intro.mod");
+    if(!raw && name=="select.mod")raw=find_shared_resource(source,"world1.mod");
+    if(!raw)throw std::runtime_error("Missing presentation resource: "+name);
+    Bytes decoded;std::string error;if(!decode_resource(*raw,decoded,error))throw std::runtime_error(name+": "+error);
+    if(name=="plntscn")fit_planet_bitmap(decoded,source.game.layout);
+    return decoded;
 }
 Bytes embedded(std::span<const uint8_t> image,size_t address) {
     Bytes out;size_t consumed=0;std::string error;
@@ -190,8 +195,14 @@ void advance_world_graphics(std::array<uint8_t,240>& graphics,int section,unsign
         common();
     }
 }
+void fit_planet_bitmap(Bytes& bitmap,GameLayout layout) {
+    if(layout==GameLayout::Rnx && bitmap.size()==51200) {
+        check(std::all_of(bitmap.begin()+44800,bitmap.end(),[](auto value){return value==0;}),"Unsupported RNX planet screen tail");
+        bitmap.resize(44800); // The additional 32 rows contain no artwork.
+    }
+    check(bitmap.size()==44800,"Invalid planet bitmap");
+}
 void add_presentation_resources(const DiskSet& source,const Bytes& image,Files& output) {
-    check(source.game.layout==GameLayout::Original,"Unsupported presentation address profile");
     auto title=resource(source,"title");check(title.size()==44800,"Invalid original title bitmap");
     size_t font_size=0;while(font_size<64 && word(image,0x8054a+font_size,1))++font_size;
     check(font_size>0 && font_size<64,"Invalid font alphabet");
@@ -226,9 +237,13 @@ void add_presentation_resources(const DiskSet& source,const Bytes& image,Files& 
         append(sections,palette(image,0x7ce94,16));append(sections,palette(image,0x7f538+section*32,16));append(sections,pixels(bitmap));
     }
     output["s1/sections.bin"]=std::move(sections);output["s1/SELECT.MOD"]=resource(source,"select.mod");
-    auto presentation=header("PKPR");
-    for(auto [name,colors]:std::array<std::pair<const char*,size_t>,3>{{{"mill",0x7cd94},{"dds",0x7cdd4},{"swg",0x7ce14}}})screen(presentation,image,colors,resource(source,name));
+    auto presentation=header("PKPR");unsigned present=0,index=0;
+    for(auto [name,colors]:std::array<std::pair<const char*,size_t>,3>{{{"mill",0x7cd94},{"dds",0x7cdd4},{"swg",0x7ce14}}}) {
+        if(find_shared_resource(source,name)){screen(presentation,image,colors,resource(source,name));present|=1u<<index;}
+        ++index;
+    }
     Bytes credits(44800,0);paint_original_text(image,credits,0x7ff58,5,5);screen(presentation,image,0x7cf14,credits);
+    present|=1u<<3;
     auto reaction=resource(source,"king1");check(reaction.size()==40000,"Invalid reaction bitmap");reaction.resize(44800,0);screen(presentation,image,0x7ced4,reaction);
     const auto* archive=find_shared_resource(source,"bigdelta");check(archive,"Missing reaction archive");std::vector<RncRecord> records;std::string error;
     if(!unpack_rnc_archive(*archive,records,error))throw std::runtime_error(error);
@@ -238,6 +253,10 @@ void add_presentation_resources(const DiskSet& source,const Bytes& image,Files& 
         auto record=std::find_if(records.begin(),records.end(),[&](const auto& r){return r.offset==offset;});
         check(record!=records.end(),"Reaction record not found");apply_picture_delta(reaction,record->data);
         if(i==2 || i==3 || i==6 || i==7 || i==10)screen(presentation,image,0x7ced4,reaction);
+    }
+    if(present!=15u) {
+        auto packed=header("PKP2");number(packed,present|0x3f0u);
+        append(packed,std::span(presentation).subspan(8));presentation=std::move(packed);
     }
     output["s1/presentation.bin"]=std::move(presentation);
     output["s1/map_art.bin"]=map_art(source,image);

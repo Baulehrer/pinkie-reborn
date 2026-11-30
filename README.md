@@ -14,7 +14,7 @@ Enjoy modern display options and screen effects, adjustable sound, remappable ke
 
 Original game data is **not included**. You need your own complete set of three Pinkie ADF disks.
 
-The disk reader recognises disk order automatically and has been checked against the local collection of original, crack and trainer variants. On first launch, select your disks or drop them into the import window. A [command-line importer](docs/IMPORT.md) is also available. Original/PDY-style editions are supported; RNX graphics support is still in development.
+The disk reader recognises disk order automatically and has been checked against the local collection of original, crack and trainer variants. On first launch, select your disks or drop them into the import window. A [command-line importer](docs/IMPORT.md) is also available. Tested original, crack and trainer editions, including RNX, are supported.
 
 ## Releases
 
