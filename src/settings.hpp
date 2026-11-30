@@ -8,6 +8,9 @@
 #include "atomic_file.hpp"
 #include <vector>
 #include "bindings.hpp"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 namespace pinkie {
 struct Settings {
     PadBindings pad_bindings=default_pad_bindings();
@@ -35,7 +38,11 @@ struct Settings {
         std::error_code ec;std::filesystem::create_directories(destination.parent_path(),ec);if(ec)return false;
         AtomicFile file;if(!file.prepare(destination))return false;
         {std::ofstream out(file.path());out<<"version=1\nwidth="<<width<<"\nheight="<<height<<"\naspect="<<aspect<<"\nscaling="<<scaling<<"\nvsync="<<vsync<<"\nmaster_volume="<<master_volume<<"\nmusic_volume="<<music_volume<<"\neffect_volume="<<effect_volume<<"\nmuted="<<muted<<"\nsound_profile="<<sound_profile<<"\nstereo_width="<<stereo_width<<"\n";for(size_t a=0;a<action_count;++a)for(size_t slot=0;slot<2;++slot)out<<"key_"<<a<<"_"<<slot<<"="<<bindings[a][slot]<<"\n";out<<"controller_guid="<<controller_guid<<"\ncontroller_ordinal="<<controller_ordinal<<"\n";out<<"alternate_music="<<alternate_music<<"\n";out<<"audio_device="<<audio_device<<"\n";out<<"fullscreen="<<fullscreen<<"\nmonitor="<<monitor<<"\n";out<<"screen_effect="<<screen_effect<<"\neffect_strength="<<effect_strength<<"\n";out<<"deadzone="<<deadzone<<"\ninvert_y="<<invert_y<<"\n";for(size_t a=0;a<action_count;++a)for(size_t slot=0;slot<2;++slot)out<<"pad_"<<a<<"_"<<slot<<"="<<pad_bindings[a][slot]<<"\n";out.close();if(!out)return false;}
-        return file.commit();
+        if(!file.commit())return false;
+#ifdef __EMSCRIPTEN__
+        EM_ASM({ if (Module.pinkieSave) Module.pinkieSave(); });
+#endif
+        return true;
     }
     void load(){
         std::ifstream in(path());std::string line;

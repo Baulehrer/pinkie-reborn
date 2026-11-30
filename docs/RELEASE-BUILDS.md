@@ -8,10 +8,11 @@ The prepared GitHub Actions workflow is
 - `Pinkie-Reborn-linux-arm64-preview.tar.gz`
 - `Pinkie-Reborn-windows-x86_64-portable.zip`
 - `Pinkie-Reborn-windows-x86_64-setup.exe`
+- `Pinkie-Reborn.html`
 - `SHA256SUMS`
 
-The standalone browser HTML is **not** generated yet. It needs the WebAssembly
-port and browser-specific import/persistence implementation.
+The standalone [browser preview](BROWSER.md) uses WebAssembly, local ADF import
+and browser persistence. The workflow includes it in `SHA256SUMS`.
 
 ## Build and package rules
 
@@ -69,7 +70,8 @@ states also pass their regression comparison. The graphical RNX import,
 saved-import discovery and short world/boss/ending starts were exercised locally.
 The Windows CI job passes silent installation, executable startup and
 uninstallation in a Unicode path while preserving unrelated files and saved data.
-The browser build remains unfinished. No final release has been published.
+The browser build now passes local Chromium checks for import, persistence and
+startup. Its CI build is being verified. No final release has been published.
 
 The public project tree contains no legacy analysis corpus or reference fixtures.
 Those remain in a separate private development archive. The default CTest suite

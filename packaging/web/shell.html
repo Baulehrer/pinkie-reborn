@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pinkie Reborn</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #140f1f; color: #fff0f8; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1040px; margin: auto; padding: 28px 20px; }
+  h1 { margin: 0; color: #ffbbda; letter-spacing: .04em; }
+  p { max-width: 76ch; }
+  .muted { color: #c8bad3; }
+  .panel { padding: 20px; margin: 20px 0; background: #241b32; border: 1px solid #503751; border-radius: 12px; }
+  button, input::file-selector-button { background: #ffbbda; color: #29112b; border: 0; border-radius: 7px; padding: 11px 18px; font: inherit; cursor: pointer; }
+  button:disabled, input:disabled { opacity: .5; cursor: wait; }
+  button.secondary { background: #493654; color: white; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #eac778; outline-offset: 3px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  #canvas { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; background: #000; }
+  #canvas[hidden], [hidden] { display: none; }
+  #status { min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: #ffbbda; }
+</style>
+<main>
+  <h1>PINKIE REBORN</h1>
+  <p class="muted">Your Amiga adventure, in your browser.</p>
+  <section id="setup" class="panel" aria-label="Game data">
+    <label for="disks">Choose your three Pinkie ADF disks</label>
+    <p class="muted">Select all three files together, in any order. Original game files are not included.
+      Import runs on your device; your disks are never uploaded.</p>
+    <input id="disks" type="file" accept=".adf" multiple disabled>
+    <div class="actions">
+      <button id="import" disabled>Import disks</button>
+      <button id="play" disabled>Play</button>
+    </div>
+  </section>
+  <p id="status" role="status" aria-live="polite">Loading the game…</p>
+  <canvas id="canvas" width="640" height="512" tabindex="0" aria-label="Pinkie Reborn game" hidden></canvas>
+  <div class="actions">
+    <button id="fullscreen" class="secondary" hidden>Fullscreen</button>
+    <button id="save" class="secondary" hidden>Retry saving</button>
+    <button id="restart" class="secondary" hidden>Return to start</button>
+  </div>
+  <p class="muted">Keyboard and gamepads supported. Press F1 for options; keyboard bindings can be changed there.
+    Click the game to focus it. Sound starts after interaction.</p>
+  <p class="muted">Imported data and saved options stay in this browser when storage is available.
+    Private browsing or clearing site data can remove them. Use the same page address to return.</p>
+  <details><summary>Credits and licenses</summary>
+    <p>Pinkie Reborn is an independent preservation port. Original Pinkie game content belongs to its respective owners.</p>
+    <p>Port code: MIT. SDL3: zlib. libopenmpt: BSD 3-Clause. FreeType: FreeType License.
+      DejaVu Sans: Bitstream Vera / DejaVu licenses. See the
+      <a href="https://github.com/Baulehrer/pinkie-reborn">project repository</a> for notices and source.</p>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere">@@NOTICES@@</pre>
+  </details>
+</main>
+<script>
+  'use strict';
+  const ui = Object.fromEntries(['setup','disks','import','play','status','canvas','fullscreen','save','restart']
+    .map(id => [id, document.getElementById(id)]));
+  let initialized = false, started = false, busy = false, storageAvailable = false;
+  let syncing = null, dirty = false;
+  function status(message) { ui.status.textContent = message; }
+  function controls() {
+    ui.disks.disabled = !initialized || busy || started;
+    ui.import.disabled = !initialized || busy || started || ui.disks.files.length !== 3;
+    ui.play.disabled = !initialized || busy || started || !Module.ccall('pinkie_web_ready', 'number', [], []);
+  }
+  function sync(populate) {
+    return new Promise((resolve, reject) => Module.FS.syncfs(populate, error => error ? reject(error) : resolve()));
+  }
+  async function save() {
+    dirty = true;
+    if (syncing) return syncing;
+    syncing = (async () => {
+      try {
+        do { dirty = false; await sync(false); } while (dirty);
+        storageAvailable = true; ui.save.hidden = true;
+      } catch (error) {
+        storageAvailable = false; ui.save.hidden = false;
+        status('Could not save in this browser. You can play this session; use Retry saving to try again.');
+      }
+    })();
+    await syncing; syncing = null;
+  }
+  var Module = {
+    noInitialRun: true,
+    preRun: [() => {
+      Module.ENV.XDG_DATA_HOME = '/persist/data'; Module.ENV.XDG_CONFIG_HOME = '/persist/config';
+    }],
+    canvas: ui.canvas,
+    print: message => console.log(message),
+    printErr: message => console.warn(message),
+    onAbort: message => { busy = true; status('The game could not continue: ' + message); ui.restart.hidden = false; },
+    onExit: code => { status(code ? 'The game stopped. Return to start to try again.' : 'Thanks for playing!'); ui.restart.hidden = false; },
+    pinkieSave: save,
+    onRuntimeInitialized: async () => {
+      const fs = Module.FS;
+      fs.mkdirTree('/persist'); fs.mkdirTree('/incoming');
+      fs.mount(fs.filesystems.IDBFS, {}, '/persist');
+      try { await sync(true); storageAvailable = true; }
+      catch (error) { status('Browser storage is unavailable. Import your disks to play this session.'); }
+      initialized = true;
+      if (storageAvailable) status(Module.ccall('pinkie_web_ready', 'number', [], []) ? 'Saved game data found. Ready to play.' : 'Ready. Choose your three ADF files.');
+      controls();
+    }
+  };
+  ui.disks.addEventListener('change', controls);
+  ui.import.addEventListener('click', async () => {
+    if (busy || started || ui.disks.files.length !== 3) return;
+    const files = [...ui.disks.files];
+    if (files.some(file => file.size !== 901120)) { status('Choose three standard 880 KiB ADF disk images.'); return; }
+    busy = true; controls(); status('Importing your disks…');
+    try {
+      for (let i = 0; i < files.length; ++i) Module.FS.writeFile('/incoming/' + i + '.adf', new Uint8Array(await files[i].arrayBuffer()));
+      // Let the progress message paint before the bounded, synchronous conversion.
+      await new Promise(resolve => setTimeout(resolve, 30));
+      const error = Module.ccall('pinkie_web_import', 'string', [], []);
+      if (error) throw new Error(error);
+      await save();
+      if (storageAvailable) status('Import complete and saved in this browser. Ready to play.');
+    } catch (error) { status('Import failed: ' + error.message); }
+    finally {
+      for (let i = 0; i < 3; ++i) { try { Module.FS.unlink('/incoming/' + i + '.adf'); } catch (_) {} }
+      busy = false; controls();
+    }
+  });
+  ui.play.addEventListener('click', () => {
+    if (busy || started || ui.play.disabled) return;
+    started = true; controls(); ui.setup.hidden = true; ui.canvas.hidden = false;
+    ui.fullscreen.hidden = false; ui.restart.hidden = false;
+    status('F1: options · Click the game to focus · Escape: menu'); ui.canvas.focus();
+    try { Module.callMain(['--title']); }
+    catch (error) { if (error !== 'unwind') { status('Game startup failed: ' + error); } }
+  });
+  ui.fullscreen.addEventListener('click', () => {
+    ui.canvas.requestFullscreen().catch(() => status('Fullscreen is unavailable. You can keep playing in the page.'));
+  });
+  ui.save.addEventListener('click', async () => { await save(); if (storageAvailable) status('Saved in this browser.'); });
+  ui.restart.addEventListener('click', async () => { await save(); location.reload(); });
+  ui.canvas.addEventListener('click', () => ui.canvas.focus());
+  ui.canvas.addEventListener('contextmenu', event => event.preventDefault());
+</script>
+{{{ SCRIPT }}}
+</html>

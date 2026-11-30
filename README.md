@@ -18,7 +18,9 @@ The disk reader recognises disk order automatically and has been checked against
 
 ## Releases
 
-Downloadable builds are being prepared for Linux, Windows and the browser. This repository is currently a development version; a finished release is not available yet.
+Downloadable builds are being prepared for Linux, Windows and the browser. The
+[browser preview](docs/BROWSER.md) is a single HTML file: import your disks, then
+play; your data stays on your device. This repository is currently a development version; a finished release is not available yet.
 
 ## Controls
 

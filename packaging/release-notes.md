@@ -11,11 +11,13 @@ passwords; the later editions retain their original codes.
 - Linux x86_64: AppImage or portable archive.
 - Linux ARM64: preview archive.
 - Windows x86_64: portable ZIP or per-user installer.
+- Browser: standalone HTML, local disk import and saved options.
 
 Native [CI build](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46377460098)
 passes 20 public checks per platform. The Windows job also checks silent
 installation, startup and uninstallation in a Unicode path. Verify the downloaded
 packages against SHA256SUMS.
 
-The browser version is still in development. This is an unpublished release draft
+The browser preview keeps imported data locally in your browser. Keyboard and
+gamepads are supported; touch controls are not included. This is an unpublished release draft
 for review.

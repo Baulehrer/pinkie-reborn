@@ -134,8 +134,35 @@ jobs:
           name: native-windows-x86_64
           path: ${{ runner.temp }}/artifacts/*
           if-no-files-found: error
+  browser:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install build tools and locked Emscripten SDK
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cmake make python3 pkg-config
+          git clone --depth 1 --branch 4.0.23 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          test "$(git -C "$RUNNER_TEMP/emsdk" rev-parse HEAD)" = c0bb220cb6e6f4e0fabb6f6db9efd53390ef5e56
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
+      - name: Build standalone browser HTML
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          python3 packaging/web/build.py --jobs 4
+      - name: Exercise browser startup, import errors and persistence
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-tests" playwright@1.56.1
+          "$RUNNER_TEMP/browser-tests/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/browser-tests/node_modules" node tests/browser_check.cjs build/web/app/Pinkie-Reborn.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-html
+          path: build/web/app/Pinkie-Reborn.html
+          if-no-files-found: error
   checksums:
-    needs: [linux, windows]
+    needs: [linux, windows, browser]
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -143,7 +170,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: native-*
           merge-multiple: true
           path: artifacts
       - name: Create SHA256SUMS

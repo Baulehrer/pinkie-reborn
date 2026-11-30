@@ -23,6 +23,9 @@
 #endif
 
 #include <SDL3/SDL.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #include "assets.hpp"
 #include "import_wizard.hpp"
@@ -385,6 +388,10 @@ int main(int argc, char** argv) {
     bool running = true;
     Uint64 deadline = SDL_GetTicksNS();
     constexpr Uint64 tick_ns = 20000000;
+#ifdef __EMSCRIPTEN__
+    // Yield explicitly once per tick; avoid nested Asyncify pauses inside SDL.
+    SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY,"0");
+#endif
     while (running) {
         if(!headless && replay_path.empty()){
             const bool menu_title=game.state==pinkie::GameState::Title && !game.presentation.active;
@@ -673,8 +680,12 @@ int main(int argc, char** argv) {
             SDL_SetWindowTitle(window, title.c_str());
             deadline += tick_ns;
             const Uint64 now = SDL_GetTicksNS();
+#ifdef __EMSCRIPTEN__
+            emscripten_sleep(now < deadline ? unsigned((deadline-now+999999)/1000000) : 0);
+#else
             if (now < deadline) SDL_DelayNS(deadline - now);
-            else if (now - deadline > 250000000) deadline = now;
+#endif
+            if (now > deadline && now - deadline > 250000000) deadline = now;
         }
         ++rendered;
         if (frames >= 0 && rendered >= frames) break;
