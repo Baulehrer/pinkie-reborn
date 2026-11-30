@@ -17,6 +17,13 @@ with tempfile.TemporaryDirectory(prefix="pinkie-package-check-") as directory:
         path = stage / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("synthetic fixture")
+    try:
+        module.audit(stage)
+    except RuntimeError as error:
+        assert "SDL3 license" in str(error)
+    else:
+        raise AssertionError("Package audit accepted a missing SDL3 license")
+    (stage / "share/doc/pinkie-port/licenses/SDL3-ZLIB.txt").write_text("synthetic license fixture")
     module.audit(stage)
     for name in ["disk.adf", "music.MOD", "sprite.raw", "table.bin", "original.zip", "assets/private.txt"]:
         path = stage / name

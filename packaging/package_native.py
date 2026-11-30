@@ -27,6 +27,8 @@ def audit(stage):
         raise RuntimeError("Bundled font license is missing")
     if not list(stage.glob("share/doc/*/licenses/RNC-MIT.txt")):
         raise RuntimeError("RNC decoder license notice is missing")
+    if not list(stage.glob("share/doc/*/licenses/SDL3-ZLIB.txt")):
+        raise RuntimeError("SDL3 license notice is missing")
 
 
 def linux(stage):

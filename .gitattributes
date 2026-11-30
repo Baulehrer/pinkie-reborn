@@ -1,0 +1,2 @@
+# Preserve the exact bundled upstream license notice.
+resources/licenses/SDL3-ZLIB.txt -whitespace
