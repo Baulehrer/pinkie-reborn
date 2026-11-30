@@ -35,7 +35,8 @@ with tempfile.TemporaryDirectory(prefix="pinkie installer ") as directory:
         ]:
             result = subprocess.run([str(executable), option], cwd=root, env=env,
                                     capture_output=True, check=True, timeout=30)
-            assert expected in result.stdout
+            output = result.stdout if option == "--version" else result.stderr
+            assert expected in output
     finally:
         if uninstaller.exists():
             subprocess.run([str(uninstaller), "/S"], cwd=root, check=True, timeout=30)
