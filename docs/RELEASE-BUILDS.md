@@ -42,13 +42,13 @@ data is stored separately and is preserved.
 Push/PR runs build artifacts only. A manual workflow run with `create_draft=true`
 can prepare an **unpublished prerelease draft**. The tag must match the CMake
 version. An existing published release is refused; the workflow never publishes
-a release. The draft step waits for both Linux architectures and Windows to pass.
+a release. The draft step waits for both Linux architectures, Windows and the browser to pass.
 
 ## Verification status
 
-[CI run 46377460098](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46377460098)
+[CI run 46405968997](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46405968997)
 passed on 30 November 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
-All 20 public checks passed on each platform. The five native release files were
+All 20 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
 the archives were checked for original game data and the expected architectures.
@@ -70,8 +70,11 @@ states also pass their regression comparison. The graphical RNX import,
 saved-import discovery and short world/boss/ending starts were exercised locally.
 The Windows CI job passes silent installation, executable startup and
 uninstallation in a Unicode path while preserving unrelated files and saved data.
-The browser build now passes local Chromium checks for import, persistence and
-startup. Its CI build is being verified. No final release has been published.
+The browser build passes Chromium checks in CI for standalone startup, import
+errors, IndexedDB persistence and unavailable storage. Private checks additionally
+verify original/RNX import, non-silent audio, mouse selection and C++ options
+saving across reload. All 143 resources match their native references for both
+editions. No final release has been published.
 
 The public project tree contains no legacy analysis corpus or reference fixtures.
 Those remain in a separate private development archive. The default CTest suite

@@ -13,7 +13,7 @@ passwords; the later editions retain their original codes.
 - Windows x86_64: portable ZIP or per-user installer.
 - Browser: standalone HTML, local disk import and saved options.
 
-Native [CI build](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46377460098)
+Native [CI build](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46405968997)
 passes 20 public checks per platform. The Windows job also checks silent
 installation, startup and uninstallation in a Unicode path. Verify the downloaded
 packages against SHA256SUMS.
