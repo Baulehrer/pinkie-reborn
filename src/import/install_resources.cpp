@@ -17,7 +17,7 @@ bool install_resource_tree(const Files& files,const std::filesystem::path& desti
         if(!std::filesystem::is_directory(target.parent_path()))throw std::runtime_error("Import destination parent folder does not exist");
         for(const auto& [name,data]:files) {
             (void)data;const std::filesystem::path path(name);
-            if(name.empty() || name.find_first_of("\\:")!=std::string::npos || path.is_absolute() || path.has_root_name() || path.lexically_normal()!=path)
+            if(name.empty() || name.find_first_of("\\:")!=std::string::npos || path.is_absolute() || path.has_root_name() || path.has_root_directory() || path.lexically_normal()!=path)
                 throw std::runtime_error("Unsafe imported resource path");
             for(const auto& part:path)if(part.empty() || part=="." || part=="..")throw std::runtime_error("Unsafe imported resource path");
         }

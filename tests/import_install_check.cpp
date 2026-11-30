@@ -3,15 +3,18 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <source_location>
 using namespace pinkie::import;
-void check(bool ok) {if(!ok)throw std::runtime_error("Import installation check failed");}
+void check(bool ok,std::source_location location=std::source_location::current()) {
+    if(!ok)throw std::runtime_error("Import installation check failed at line "+std::to_string(location.line()));
+}
 int main() {
     const auto root=std::filesystem::temp_directory_path()/("pinkie-install-check-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     check(std::filesystem::create_directory(root));
     try {
         Files files{{"s1/test.bin",{1,2,3}},{"s1/music/test.MOD",{4,5}}};std::string error;
         check(install_resource_tree(files,root/"game",error));
-        std::ifstream in(root/"game/s1/test.bin",std::ios::binary);Bytes read(std::istreambuf_iterator<char>(in),{});check(read==Bytes({1,2,3}));
+        std::ifstream in(root/"game/s1/test.bin",std::ios::binary);Bytes read(std::istreambuf_iterator<char>(in),{});in.close();check(read==Bytes({1,2,3}));
         check(!install_resource_tree(Files{{"replacement",{99}}},root/"game",error));
         check(std::filesystem::exists(root/"game/s1/test.bin") && !std::filesystem::exists(root/"game/replacement"));
         for(auto name:{"../escape","/absolute","s1/../escape","s1\\escape","C:escape","s1/./test"})
