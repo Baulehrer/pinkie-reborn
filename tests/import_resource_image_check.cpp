@@ -25,6 +25,9 @@ int main() {
     check(rnx_resource_address(0x5d25a)==0x67c94);
     check(rnx_resource_address(0x8306a)==0x9247e);
     check(rnx_resource_address(0x200)==pinkie::original_image_size+0x200);
+    check(rnx_sample_address(0x7d53e)==0x88322);
+    check(rnx_sample_address(0x80ed4)==0x8bcb8);
+    check(rnx_sample_address(0)==0);
     check(rnx_animation_word(0xfffd0002)==0xfed40002);
     check(rnx_animation_word(0xfffe1884)==0xff381884);
     check(rnx_animation_word(0xffffffff)==0xffffffff);

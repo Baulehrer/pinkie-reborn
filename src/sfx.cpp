@@ -64,9 +64,11 @@ void SoundEffects::clear_modulation() {
 void SoundEffects::trigger(uint16_t event) {
     if(event%6 || event>=68*6)return;
     const auto requested=byte(base+event+4);
+    const auto script=longword(base+event);
+    if(!script && !requested)return; // This revision has no effect for this event.
     if(priority_ && static_cast<int8_t>(static_cast<uint8_t>(requested-priority_))<0)return;
     if(priority_)clear_modulation();
-    music_mask_&=~1u;priority_=requested;l(0x16,longword(base+event));w(0x20,0);l(0xa,audio);w(8,0x8201);
+    music_mask_&=~1u;priority_=requested;l(0x16,script);w(0x20,0);l(0xa,audio);w(8,0x8201);
     w(0x1a,0);w(0x1e,0);w(0x1c,0);channel_[0x27]=0;w(0x22,0);
 }
 void SoundEffects::instrument() {

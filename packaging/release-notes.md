@@ -12,7 +12,7 @@ passwords; the later editions retain their original codes.
 - Linux ARM64: preview archive.
 - Windows x86_64: portable ZIP or per-user installer.
 
-Native CI runs 19 public checks per platform. The Windows job also checks silent
+Native CI runs 20 public checks per platform. The Windows job also checks silent
 installation, startup and uninstallation in a Unicode path. Verify the downloaded
 packages against SHA256SUMS.
 

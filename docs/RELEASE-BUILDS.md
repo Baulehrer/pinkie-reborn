@@ -59,7 +59,7 @@ and the ending; automatic saved-import discovery and output replacement passed.
 The actual Ubuntu CI archive also rendered a world in an isolated X11 window.
 The workflow passed Actionlint validation.
 
-The current RNX extension passes 19 local public checks, complete conversion for
+The current RNX extension passes 20 local public checks, complete conversion for
 all 22 private disk variants, and targeted ASan/UBSan checks. The original
 143-file reference remains byte-identical. The graphical RNX import, saved-import
 discovery and short world/boss/ending starts were exercised locally. Native

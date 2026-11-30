@@ -31,6 +31,56 @@ void copy(Bytes& output,size_t destination,const Bytes& input,size_t source,size
             destination<=output.size() && count<=output.size()-destination,"Invalid RNX resource span");
     std::copy_n(input.begin()+source,count,output.begin()+destination);
 }
+void sound(Bytes& image,const Bytes& source) {
+    // RNX has 61 effects, a mute entry, 22 instruments and 21 loaded samples.
+    // Materialize the native ABI explicitly: zeroed relocation spans alone
+    // cannot distinguish the shorter tables from their adjacent data.
+    std::fill(image.begin()+0x871dc,image.begin()+0x90166,0);
+    constexpr size_t script_begin=0x7c73e,script_end=0x7d2d4;
+    auto script_address=[&](uint32_t address) {
+        require(address>=script_begin && address<script_end,"Invalid RNX sound script address");
+        return uint32_t(0x873e0+address-script_begin);
+    };
+    constexpr std::array<unsigned,11> sizes{8,4,1,4,6,4,4,4,8,4,8};
+    for(size_t event=0;event<61;++event) {
+        auto pc=read(source,0x7c572+event*6);
+        write(image,0x871dc+event*6,script_address(pc));
+        write(image,0x871dc+event*6+4,read(source,0x7c572+event*6+4,2),2);
+        bool stopped=false;
+        for(size_t step=0;step<1000;++step) {
+            require(pc>=script_begin && pc<script_end,"Truncated RNX sound script");
+            const auto op=read(source,pc,1);
+            require(op<sizes.size() && sizes[op]<=script_end-pc,"Invalid RNX sound instruction");
+            if(op==0)require(read(source,pc+2,2)<22,"Invalid RNX sound instrument");
+            if(op==2){stopped=true;break;}
+            pc+=sizes[op];
+        }
+        require(stopped,"Unterminated RNX sound script");
+    }
+    require(read(source,0x7c572+61*6)==0 && read(source,0x7c572+61*6+4,2)==0x4000,"Invalid RNX mute entry");
+    write(image,0x871dc+67*6+4,0x4000,2);
+    copy(image,0x873e0,source,script_begin,script_end-script_begin);
+    for(size_t i=0;i<22;++i) {
+        const auto address=read(source,0x7c6e6+i*4);
+        require(address>=0x7d3f8 && address<0x7d500 && (address-0x7d3f8)%12==0,"Invalid RNX instrument descriptor");
+        write(image,0x87374+i*4,0x8819a+address-0x7d3f8);
+    }
+    copy(image,0x8819a,source,0x7d3f8,22*12);
+    for(size_t i=0;i<28;++i) {
+        uint32_t address=0x8bcb8;
+        if(i<=21) {
+            const auto raw=read(source,0x7d39c+i*4);
+            require(raw>=0x7d53e && raw<=0x80ed4,"Invalid RNX sample endpoint");
+            address=rnx_sample_address(raw);
+        } else if(i==26)address=0x90152;
+        else if(i==27)address=0x90166;
+        write(image,0x8812a+i*4,address);
+    }
+    for(size_t i=0;i<10;++i)write(image,0x882de + i*4,0x88306);
+    copy(image,0x88306,source,0x7d528,22);
+    copy(image,0x88322,source,0x7d53e,0x80ed4 - 0x7d53e + 2);
+    copy(image,0x90152,source,0x80ed4,20);
+}
 void font(Bytes& image,const Bytes& source) {
     std::vector<uint8_t> characters;
     for(size_t i=0;i<42;++i) {
@@ -124,6 +174,12 @@ uint32_t rnx_animation_word(uint32_t value) {
     if(value>=381528 && value<626788)return rnx_resource_address(value);
     return value;
 }
+uint32_t rnx_sample_address(uint32_t address) {
+    // PCM spans are authoritative here. Repeated pointers in the shorter RNX
+    // table have different indices from the later revision's relocation table.
+    if(address>=0x7d53e && address<=0x80ed4)return 0x88322+address-0x7d53e;
+    return rnx_resource_address(address);
+}
 Bytes make_resource_image(const GameHunks& game) {
     if(game.layout==GameLayout::Original)return link_game_hunks(game);
     require(game.hunks[1].size()==243408 && game.hunks[3].size()==35024 &&
@@ -140,9 +196,7 @@ Bytes make_resource_image(const GameHunks& game) {
         }
     }
     font(image,source);
-    for(size_t offset=0;offset<200;offset+=4)write(image,0x8812a+offset,rnx_resource_address(read(source,0x7d39c+offset)));
-    copy(image,0x88306,source,0x7d528,22);
-    std::fill(image.begin()+0x88306+22,image.begin()+0x88322,0);
+    sound(image,source);
     for(size_t offset=0;offset<568;offset+=4)write(image,0x6beaa+offset,rnx_animation_word(read(source,0x612b4+offset)));
     for(size_t offset=0;offset<44;offset+=4)write(image,0x7cd60+offset,rnx_resource_address(read(source,0x723de + offset)));
     frames(image,source);return image;
