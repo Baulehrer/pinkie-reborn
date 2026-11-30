@@ -59,7 +59,7 @@ jobs:
           cmake --install build/native
           mkdir -p "$RUNNER_TEMP/stage/Pinkie-Reborn/share/doc/pinkie-reborn/third-party"
           cp "$RUNNER_TEMP/SDL3/LICENSE.txt" "$RUNNER_TEMP/stage/Pinkie-Reborn/share/doc/pinkie-reborn/third-party/SDL3.txt"
-          python3 packaging/package_native.py --stage "$RUNNER_TEMP/stage/Pinkie-Reborn" --output "$RUNNER_TEMP/artifacts" --platform '${{ matrix.platform }}'
+          LD_LIBRARY_PATH="$RUNNER_TEMP/deps/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" python3 packaging/package_native.py --stage "$RUNNER_TEMP/stage/Pinkie-Reborn" --output "$RUNNER_TEMP/artifacts" --platform '${{ matrix.platform }}'
           "$RUNNER_TEMP/stage/Pinkie-Reborn/AppRun" --version
           "$RUNNER_TEMP/stage/Pinkie-Reborn/pinkie-import" --help
       - name: Build x86_64 AppImage
@@ -115,7 +115,7 @@ jobs:
           import os, pathlib, subprocess, sys, tempfile
           stage = pathlib.Path(sys.argv[1])
           env = dict(os.environ)
-          system = pathlib.Path(env["SystemRoot"])
+          system = pathlib.Path(os.environ["SystemRoot"])
           env["PATH"] = os.pathsep.join(map(str, [stage / "bin", system / "System32", system]))
           with tempfile.TemporaryDirectory(prefix="pinkie-portable-") as cwd:
               for executable, option in [("pinkie.exe", "--version"), ("pinkie-import.exe", "--help")]:
