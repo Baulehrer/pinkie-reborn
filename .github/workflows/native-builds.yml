@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       create_draft:
-        description: Prepare an unpublished native preview release
+        description: Prepare an unpublished preview release
         type: boolean
         default: false
       tag:
@@ -179,7 +179,7 @@ jobs:
         with:
           name: SHA256SUMS
           path: artifacts/SHA256SUMS
-      - name: Prepare unpublished native preview
+      - name: Prepare unpublished preview
         if: github.event_name == 'workflow_dispatch' && inputs.create_draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -196,6 +196,7 @@ jobs:
           if gh release view "$RELEASE_TAG" --json isDraft > "$RUNNER_TEMP/release-state.json" 2>/dev/null; then
             python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["isDraft"], "Refusing to change a published release"' "$RUNNER_TEMP/release-state.json"
           else
-            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --prerelease --title "Pinkie Reborn $RELEASE_TAG — native preview" --notes-file packaging/release-notes.md
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --prerelease --title "Pinkie Reborn $RELEASE_TAG — preview" --notes-file packaging/release-notes.md
           fi
+          gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Pinkie Reborn $RELEASE_TAG — preview" --notes-file packaging/release-notes.md
           gh release upload "$RELEASE_TAG" artifacts/Pinkie-Reborn-* artifacts/Pinkie-Reborn.html artifacts/SHA256SUMS --clobber
