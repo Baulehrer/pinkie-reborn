@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the actual per-user installer on an isolated Windows runner."""
 import os
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -23,7 +24,23 @@ with tempfile.TemporaryDirectory(prefix="pinkie installer ") as directory:
     uninstaller = destination / "Uninstall.exe"
     unrelated = destination / "keep-my-file.txt"
     try:
-        assert binary.is_file() and uninstaller.is_file()
+        deadline = time.monotonic() + 30
+        while not binary.is_file() or not uninstaller.is_file():
+            if time.monotonic() > deadline:
+                import winreg
+                locations = []
+                for view in (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_64KEY):
+                    try:
+                        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PinkieReborn",
+                            0, winreg.KEY_READ | view) as key:
+                            locations.append(winreg.QueryValueEx(key, "InstallLocation")[0])
+                    except FileNotFoundError:
+                        pass
+                raise AssertionError(json.dumps({"expected": str(destination),
+                    "found_binaries": list(map(str, root.rglob("pinkie.exe"))),
+                    "registered_locations": locations}))
+            time.sleep(0.1)
         assert (destination / "share/pinkie/fonts/DejaVuSans.ttf").is_file()
         unrelated.write_text("preserve unrelated files", encoding="utf-8")
         env = dict(os.environ)
