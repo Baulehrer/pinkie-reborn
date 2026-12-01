@@ -142,7 +142,9 @@ void step_vehicle_horizontal(Vehicle& v,Player& p,const Assets& a,const Level& l
         int speed=word(v.vx);if(speed<0)speed=-speed;
         v.wheel_reload=speed<4 ? 4-speed : 0;
         if(word(v.idle_phase)!=4)v.idle_phase=add(v.idle_phase,0x4000);
-        if(!v.slope_vx)friction(v.vx,params.vehicle_drag);
+        // Coasting loses momentum on slopes too. Omitting drag here creates
+        // a lossless oscillator between opposing ramps after controls release.
+        friction(v.vx,params.vehicle_drag);
     }
     v.x=add(v.x,v.vx);
     const int dx=v.vx<0 ? 0 : 28;
