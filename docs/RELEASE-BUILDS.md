@@ -46,9 +46,9 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 46604054477](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46604054477)
-passed on 30 November 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
-All 22 public checks passed on each platform. The five native release files and standalone browser HTML were
+[CI run 46612339620](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46612339620)
+passed on 1 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
+All 23 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
 the archives were checked for original game data and the expected architectures.
@@ -63,7 +63,7 @@ imported sample buffer is byte-identical to the RNX source samples. The refreshe
 AppImage also starts a RNX world using the saved import.
 The workflow passed Actionlint validation.
 
-The RNX extension and widescreen preview pass all 22 public checks on all three CI platforms, complete
+The RNX extension and widescreen preview pass all 23 public checks on all three CI platforms, complete
 conversion for all 22 private disk variants, and four targeted ASan/UBSan checks.
 The original 143-file reference remains byte-identical; 36,000 original sound
 states also pass their regression comparison. The graphical RNX import,

@@ -12,12 +12,12 @@ Simulation camera, activation ranges and object visibility flags retain original
 behaviour. Active objects can be drawn in the additional area; inactive enemies
 are not activated early, so some can appear at the original activation boundary.
 
-Local validation covers 22 public tests and separate-process replay comparisons
+Local validation covers 23 public tests and separate-process replay comparisons
 in all five worlds, the final boss and the ending for both original and RNX
 imports (2,240 compared ticks). Recorded simulation traces match between modes.
 The Chromium preview also passes live menu toggling, texture recreation, audio,
 local import and persisted settings checks. Linux x86_64, ARM64, Windows and browser builds pass
-[CI](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46604054477). The actual
+[CI](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46612339620). The actual
 CI archive passes the replay comparison; its AppImage produces a 456×256 frame.
 The CI HTML passes live switching and persistence checks. Preview packages are
 prepared in the unpublished release draft.
