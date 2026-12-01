@@ -37,6 +37,7 @@
 #include "sharp_scaler.hpp"
 #include "sound_preview.hpp"
 #include "camera.hpp"
+#include "render_viewport.hpp"
 #include "flow.hpp"
 #include "map_screen.hpp"
 #include "shop.hpp"
@@ -83,7 +84,7 @@ int main(int argc, char** argv) {
     bool level_requested = false;
     std::string asset_path = asset_dir();
     bool explicit_assets = std::getenv("PINKIE_ASSETS") != nullptr;
-    bool request_import=false;
+    bool request_import=false, request_widescreen=false;
     std::vector<std::string> extra_paths;
     std::string screenshot;
     std::string trace_path;
@@ -108,6 +109,7 @@ int main(int argc, char** argv) {
                       "  --extra-assets DIR   Add another data pack (repeatable)\n"
                       "  --level NAME         Start a level directly\n"
                       "  --title              Open the title screen\n"
+                      "  --widescreen         Wider view in normal levels\n"
                       "  --import             Import another set of ADF disks\n"
                       "  --presentation       Show original publishers and credits\n"
                       "  --level-map          Open the section map\n"
@@ -160,6 +162,7 @@ int main(int argc, char** argv) {
         else if (arg == "--shop-room") shop_room_controls=true;
         else if (arg == "--level-map") start_on_map=true;
         else if (arg == "--import") request_import=true;
+        else if (arg == "--widescreen") request_widescreen=true;
         else if (arg == "--title") start_on_title=true;
         else if (arg == "--presentation") start_on_presentation=true;
         else if (arg == "--linear-campaign") linear_campaign=true;
@@ -306,6 +309,7 @@ int main(int argc, char** argv) {
 
     pinkie::Settings settings;
     if(!headless)settings.load();
+    if(request_widescreen)settings.widescreen_levels=true;
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* texture = nullptr;
@@ -480,17 +484,27 @@ int main(int argc, char** argv) {
             }
             if (music && !sound_preview.active()) music->effect_tick(!options.active && (game.player.physics_tick!=before_tick || game.state==pinkie::GameState::Title || game.map_open) && game.player.sound_event ? game.player.sound_event : 1);
         }
+        const bool wide=settings.widescreen_levels && !game.boss() && !game.ending.active && !game.map_open && !game.shop_open && !game.section_select && !game.demo_active && !game.presentation.active && !game.password_notice && game.state!=pinkie::GameState::Title;
+        const auto viewport=pinkie::RenderViewport::level(game.camera,game.level->w,wide);
+        if(frame_buffer.width()!=viewport.width){
+            frame_buffer=pinkie::Renderer(viewport.width);
+            if(!headless){
+                SDL_DestroyTexture(texture);
+                texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_XRGB8888,SDL_TEXTUREACCESS_STREAMING,viewport.width,pinkie::kScreenH);
+                if(!texture){std::fprintf(stderr,"viewport texture: %s\n",SDL_GetError());break;}
+            }
+        }
         frame_buffer.clear(0);
         const auto* boss=game.boss();
         if(game.ending.active)frame_buffer.draw_ending(*game.assets,game.ending,game.player);
         else if(boss)frame_buffer.draw_boss(*game.assets,*boss,game.player);
-        else frame_buffer.draw_level(*game.assets, *game.level, game.camera.hs, game.camera.vs, game.player.physics_tick, game.assets == &assets);
-        if(!game.ending.active){frame_buffer.draw_portal(*game.assets,game.objects.portal(),game.camera.hs,game.camera.vs);
-        frame_buffer.draw_objects(*game.assets, game.objects, game.camera.hs, game.camera.vs);}
-        if(!game.ending.active && !boss)frame_buffer.draw_player(*game.assets, game.player, game.camera.hs, game.camera.vs);
-        if(!game.ending.active){frame_buffer.draw_eggs(*game.assets, game.objects, game.camera.hs, game.camera.vs);
-        frame_buffer.draw_idle(*game.assets,game.objects.idle_overlay(),game.camera.hs,game.camera.vs);}
-        pinkie::draw_hud(frame_buffer, game.hud);
+        else frame_buffer.draw_level(*game.assets, *game.level, viewport.camera.hs, viewport.camera.vs, game.player.physics_tick, game.assets == &assets);
+        if(!game.ending.active){frame_buffer.draw_portal(*game.assets,game.objects.portal(),viewport.camera.hs,viewport.camera.vs);
+        frame_buffer.draw_objects(*game.assets, game.objects, viewport.camera.hs, viewport.camera.vs);}
+        if(!game.ending.active && !boss)frame_buffer.draw_player(*game.assets, game.player, viewport.camera.hs, viewport.camera.vs);
+        if(!game.ending.active){frame_buffer.draw_eggs(*game.assets, game.objects, viewport.camera.hs, viewport.camera.vs);
+        frame_buffer.draw_idle(*game.assets,game.objects.idle_overlay(),viewport.camera.hs,viewport.camera.vs);}
+        pinkie::draw_hud(frame_buffer, game.hud,viewport.hud_offset);
 
         if (trace.is_open()) {
             int boss_hits=boss?boss->completed:0;
@@ -625,10 +639,10 @@ int main(int argc, char** argv) {
             else pinkie::convert_display(frame_buffer, game.display, pixels);
             SDL_SetTextureScaleMode(texture,settings.scaling==2?SDL_SCALEMODE_LINEAR:SDL_SCALEMODE_NEAREST);
             SDL_UpdateTexture(texture, nullptr, pixels.data(),
-                              pinkie::kScreenW * static_cast<int>(sizeof(uint32_t)));
+                              frame_buffer.width() * static_cast<int>(sizeof(uint32_t)));
             int output_w=0,output_h=0;
             SDL_GetRenderOutputSize(renderer,&output_w,&output_h);
-            const float ratio=settings.aspect==1?4.0f/3.0f:320.0f/256.0f;
+            const float ratio=frame_buffer.width()!=pinkie::kScreenW?16.0f/9.0f:settings.aspect==1?4.0f/3.0f:320.0f/256.0f;
             float height=std::min(float(output_h),float(output_w)/ratio);
             if(settings.scaling==0 && height>=256)height=std::max(1.0f,std::floor(height/256))*256;
             const float width=height*ratio;
@@ -700,7 +714,7 @@ int main(int argc, char** argv) {
         else if(game.map_open)pinkie::draw_map_screen(game,pixels);
         else pinkie::convert_display(frame_buffer, game.display, pixels);
         std::ofstream out(screenshot_output.path(), std::ios::binary);
-        out << "P6\n" << pinkie::kScreenW << ' ' << pinkie::kScreenH << "\n255\n";
+        out << "P6\n" << frame_buffer.width() << ' ' << pinkie::kScreenH << "\n255\n";
         for (uint32_t p : pixels) {
             const char bytes[3] = {static_cast<char>(p >> 16), static_cast<char>(p >> 8), static_cast<char>(p)};
             out.write(bytes, 3);

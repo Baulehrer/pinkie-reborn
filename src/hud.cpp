@@ -53,12 +53,12 @@ void Hud::step(int& lives,uint32_t score,uint16_t air,uint32_t tick) {
         }
     }
 }
-void draw_hud(Renderer& renderer,const Hud& hud) {
+void draw_hud(Renderer& renderer,const Hud& hud,int offset) {
     for(unsigned y=0;y<33;++y)for(unsigned x=0;x<320;++x) {
         const uint8_t* row=y>=9 && y<25?hud.buffer.data()+(y-9)*160:background+y*160;
         uint8_t pen=0;
         for(unsigned plane=0;plane<4;++plane)pen|=((row[plane*40+x/8]>>(7-x%8))&1)<<plane;
-        renderer.put_pixel(static_cast<int>(x)+kHudX,y+kHudPaletteY,pen);
+        renderer.put_pixel(static_cast<int>(x)+kHudX+offset,y+kHudPaletteY,pen);
     }
 }
 } // namespace pinkie

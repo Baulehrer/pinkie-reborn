@@ -16,5 +16,5 @@ struct Hud {
 private:
     void icon(unsigned slot,unsigned stage);
 };
-void draw_hud(Renderer& renderer,const Hud& hud);
+void draw_hud(Renderer& renderer,const Hud& hud,int offset=0);
 } // namespace pinkie

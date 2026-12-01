@@ -138,7 +138,7 @@ public:
         SDL_Rect content_clip{int(x+12),int(y+8),496,324};SDL_SetRenderClipRect(renderer,&content_clip);
         SDL_SetRenderDrawColor(renderer,255,157,201,255);draw_text(renderer,x+20,y+20,controller_page_?"PINKIE / CONTROLLER":display_page_?"PINKIE / ANZEIGE":root_page_?(main_context_?"PINKIE REBORN":"PINKIE / PAUSE"):effects_page_?"PINKIE / BILDEFFEKTE":pad_page_?"PINKIE / GAMEPAD":binding_page_?"PINKIE / TASTATUR":audio_page_?(profile_page_?"PINKIE / KLANG":"PINKIE / TON"):"PINKIE / BILD");
         if(audio_page_ && profile_page_)draw_text(renderer,x+20,y+42,"Ausgabe: "+audio_output);
-        std::array<std::string,8> rows={"Zurueck zum Spiel",settings.fullscreen?"Fenster: Vollbild":"Fenster: Fenster",std::string("Bildformat: ")+std::array<const char*,3>{"Original 5:4","PAL 4:3","16:9 Seitenrahmen"}[settings.aspect],std::string("Skalierung: ")+std::array<const char*,3>{"Ganzzahlige Pixel","Scharfe Zwischenskalierung","Weich / bilinear"}[settings.scaling],settings.vsync?"VSync: Ein":"VSync: Aus","Bildwerte zuruecksetzen","Speichern und zurueck",confirm_quit_?"Wirklich beenden? Erneut bestaetigen":"Spiel beenden"};
+        std::array<std::string,8> rows={"Zurueck zum Spiel",settings.fullscreen?"Fenster: Vollbild":"Fenster: Fenster",std::string("Bildformat: ")+std::array<const char*,3>{"Original 5:4","PAL 4:3","16:9 Seitenrahmen"}[settings.aspect],std::string("Skalierung: ")+std::array<const char*,3>{"Ganzzahlige Pixel","Scharfe Zwischenskalierung","Weich / bilinear"}[settings.scaling],settings.vsync?"VSync: Ein":"VSync: Aus","Bildwerte zuruecksetzen","Speichern und zurueck",settings.widescreen_levels?"Widescreen-Level: 16:9":"Widescreen-Level: Aus"};
         if(audio_page_)rows={"Zurueck zum Spiel","Gesamt: "+std::to_string(settings.master_volume)+"%","Musik: "+std::to_string(settings.music_volume)+"%","Effekte: "+std::to_string(settings.effect_volume)+"%",settings.muted?"Stumm: Ein":"Stumm: Aus","Ton zuruecksetzen","Speichern und zurueck","Klangprofile und Stereobreite"};
         if(audio_page_ && profile_page_)rows={"Zurueck zum Tonmenue",std::string("Klang: ")+std::array<const char*,3>{"Bisheriger Port","Hochwertig interpoliert","Amiga A500"}[settings.sound_profile],"Stereobreite: "+std::to_string(settings.stereo_width)+"%",std::string("Geraet: ")+(settings.audio_device.empty()?"Systemstandard":settings.audio_device),"Klang zuruecksetzen",settings.alternate_music?"Musiksatz: Alternativ":"Musiksatz: Original","Speichern und zurueck","Kurzen Klangtest abspielen"};
         if(binding_page_){
@@ -306,9 +306,9 @@ private:
             case 2:s.aspect=(s.aspect+3+direction)%3;break;
             case 3:s.scaling=(s.scaling+3+direction)%3;break;
             case 4:s.vsync=!s.vsync;SDL_SetRenderVSync(renderer,s.vsync?1:0);break;
-            case 5:s.aspect=0;s.scaling=0;s.vsync=true;s.screen_effect=0;s.effect_strength=50;SDL_SetRenderVSync(renderer,1);break;
+            case 5:s.widescreen_levels=false;s.aspect=0;s.scaling=0;s.vsync=true;s.screen_effect=0;s.effect_strength=50;SDL_SetRenderVSync(renderer,1);break;
             case 6:if(s.save())close_options();else status_="Einstellungen konnten nicht gespeichert werden";break;
-            case 7:if(confirm_quit_)quit=true;else confirm_quit_=true;break;
+            case 7:s.widescreen_levels=!s.widescreen_levels;break;
         }
     }
 };

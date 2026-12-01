@@ -47,7 +47,7 @@ Rgb DisplayPalette::color(int y,uint8_t pen) const {
 void convert_display(const Renderer& renderer,const DisplayPalette& palette,std::vector<uint32_t>& pixels) {
     const auto& pens=renderer.pens();pixels.resize(pens.size());
     for(size_t i=0;i<pens.size();++i) {
-        const auto c=palette.color(i/kScreenW,pens[i]);pixels[i]=i%kScreenW<kDisplayW?((uint32_t(c.r)<<16)|(uint32_t(c.g)<<8)|c.b):0;
+        const auto c=palette.color(i/renderer.width(),pens[i]);pixels[i]=(renderer.width()!=kScreenW || i%renderer.width()<kDisplayW)?((uint32_t(c.r)<<16)|(uint32_t(c.g)<<8)|c.b):0;
     }
 }
 }

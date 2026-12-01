@@ -8,6 +8,7 @@ int main(){
     auto key=[&](SDL_Keycode code){SDL_Event event{};event.type=SDL_EVENT_KEY_DOWN;event.key.key=code;menu.handle(event,s,nullptr,nullptr);};
     auto pad=[&](SDL_GamepadButton code){SDL_Event event{};event.type=SDL_EVENT_GAMEPAD_BUTTON_DOWN;event.gbutton.button=code;menu.handle(event,s,nullptr,nullptr);};
     menu.open_root(true);key(SDLK_F1);key(SDLK_DOWN);key(SDLK_DOWN);key(SDLK_DOWN);key(SDLK_RETURN);bool ok=s.scaling==1&&menu.active&&!menu.quit;
+    key(SDLK_UP);key(SDLK_UP);key(SDLK_UP);key(SDLK_UP);key(SDLK_RETURN);ok &= s.widescreen_levels;
     menu.open_root(true);key(SDLK_RETURN);ok &=!menu.active&&menu.request==pinkie::OptionsMenu::Request::NewGame;
     key(SDLK_F4);key(SDLK_F2);key(SDLK_DOWN);key(SDLK_DOWN);key(SDLK_RETURN);key(SDLK_RIGHT);key(SDLK_TAB);
     ok &= s.bindings[0][0]==SDLK_RIGHT&&s.bindings[1][0]==SDLK_LEFT;

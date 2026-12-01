@@ -16,6 +16,7 @@ struct Settings {
     PadBindings pad_bindings=default_pad_bindings();
     int deadzone=16000;bool invert_y=false;
     KeyBindings bindings=default_bindings();
+    bool widescreen_levels=false;
     int width=640,height=512,aspect=0,scaling=0;
     int screen_effect=0,effect_strength=50;
     std::string audio_device,controller_guid;int controller_ordinal=0;
@@ -37,7 +38,7 @@ struct Settings {
         const auto destination=path();if(destination.empty())return false;
         std::error_code ec;std::filesystem::create_directories(destination.parent_path(),ec);if(ec)return false;
         AtomicFile file;if(!file.prepare(destination))return false;
-        {std::ofstream out(file.path());out<<"version=1\nwidth="<<width<<"\nheight="<<height<<"\naspect="<<aspect<<"\nscaling="<<scaling<<"\nvsync="<<vsync<<"\nmaster_volume="<<master_volume<<"\nmusic_volume="<<music_volume<<"\neffect_volume="<<effect_volume<<"\nmuted="<<muted<<"\nsound_profile="<<sound_profile<<"\nstereo_width="<<stereo_width<<"\n";for(size_t a=0;a<action_count;++a)for(size_t slot=0;slot<2;++slot)out<<"key_"<<a<<"_"<<slot<<"="<<bindings[a][slot]<<"\n";out<<"controller_guid="<<controller_guid<<"\ncontroller_ordinal="<<controller_ordinal<<"\n";out<<"alternate_music="<<alternate_music<<"\n";out<<"audio_device="<<audio_device<<"\n";out<<"fullscreen="<<fullscreen<<"\nmonitor="<<monitor<<"\n";out<<"screen_effect="<<screen_effect<<"\neffect_strength="<<effect_strength<<"\n";out<<"deadzone="<<deadzone<<"\ninvert_y="<<invert_y<<"\n";for(size_t a=0;a<action_count;++a)for(size_t slot=0;slot<2;++slot)out<<"pad_"<<a<<"_"<<slot<<"="<<pad_bindings[a][slot]<<"\n";out.close();if(!out)return false;}
+        {std::ofstream out(file.path());out<<"widescreen_levels="<<widescreen_levels<<"\nversion=1\nwidth="<<width<<"\nheight="<<height<<"\naspect="<<aspect<<"\nscaling="<<scaling<<"\nvsync="<<vsync<<"\nmaster_volume="<<master_volume<<"\nmusic_volume="<<music_volume<<"\neffect_volume="<<effect_volume<<"\nmuted="<<muted<<"\nsound_profile="<<sound_profile<<"\nstereo_width="<<stereo_width<<"\n";for(size_t a=0;a<action_count;++a)for(size_t slot=0;slot<2;++slot)out<<"key_"<<a<<"_"<<slot<<"="<<bindings[a][slot]<<"\n";out<<"controller_guid="<<controller_guid<<"\ncontroller_ordinal="<<controller_ordinal<<"\n";out<<"alternate_music="<<alternate_music<<"\n";out<<"audio_device="<<audio_device<<"\n";out<<"fullscreen="<<fullscreen<<"\nmonitor="<<monitor<<"\n";out<<"screen_effect="<<screen_effect<<"\neffect_strength="<<effect_strength<<"\n";out<<"deadzone="<<deadzone<<"\ninvert_y="<<invert_y<<"\n";for(size_t a=0;a<action_count;++a)for(size_t slot=0;slot<2;++slot)out<<"pad_"<<a<<"_"<<slot<<"="<<pad_bindings[a][slot]<<"\n";out.close();if(!out)return false;}
         if(!file.commit())return false;
 #ifdef __EMSCRIPTEN__
         EM_ASM({ if (Module.pinkieSave) Module.pinkieSave(); });
@@ -72,6 +73,7 @@ struct Settings {
             }
             else if(key=="width"&&n>=320&&n<=16384)width=n;
             else if(key=="height"&&n>=256&&n<=16384)height=n;
+            else if(key=="widescreen_levels" && (n==0 || n==1))widescreen_levels=n;
             else if(key=="aspect"&&n>=0&&n<=2)aspect=n;
             else if(key=="scaling"&&n>=0&&n<=2)scaling=n;
             else if(key=="master_volume"&&n>=0&&n<=100)master_volume=n;

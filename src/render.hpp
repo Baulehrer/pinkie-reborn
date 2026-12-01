@@ -32,7 +32,8 @@ constexpr int kPlayfieldY = 32;
 
 class Renderer {
 public:
-    Renderer();
+    explicit Renderer(int width = kScreenW);
+    int width() const { return width_; }
 
     void clear(uint8_t pen = 0);
     void draw_boss(const Assets& assets,const Boss1& boss,const Player& player);
@@ -51,7 +52,8 @@ public:
 
 private:
     void draw_frame(const Frame& frame, int x, int y, bool clip_playfield);
-    std::vector<uint8_t> pens_;  // kScreenW*kScreenH pen indices
+    int width_;
+    std::vector<uint8_t> pens_;
 };
 
 }  // namespace pinkie

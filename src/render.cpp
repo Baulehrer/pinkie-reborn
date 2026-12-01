@@ -18,13 +18,13 @@ uint8_t animated_s1_tile(uint8_t id, uint32_t tick) {
     return id;
 }
 
-Renderer::Renderer() : pens_(static_cast<size_t>(kScreenW) * kScreenH, 0) {}
+Renderer::Renderer(int width) : width_(width), pens_(static_cast<size_t>(width) * kScreenH, 0) {}
 
 void Renderer::clear(uint8_t pen) { pens_.assign(pens_.size(), pen); }
 
 void Renderer::put_pixel(int x, int y, uint8_t pen) {
-    if (x < 0 || y < 0 || x >= kScreenW || y >= kScreenH) return;
-    pens_[static_cast<size_t>(y) * kScreenW + static_cast<size_t>(x)] = pen;
+    if (x < 0 || y < 0 || x >= width_ || y >= kScreenH) return;
+    pens_[static_cast<size_t>(y) * width_ + static_cast<size_t>(x)] = pen;
 }
 
 void Renderer::draw_level(const Assets& assets, const Level& level, int hs, int vs, uint32_t animation_tick, bool animate) {
@@ -35,7 +35,7 @@ void Renderer::draw_level(const Assets& assets, const Level& level, int hs, int 
     for (int r = 0; r < 13; ++r) {
         const int gr = start_row + r;
         if (gr < 0 || gr >= level.h) continue;
-        for (int c = 0; c < 21; ++c) {
+        for (int c = 0; c < (width_ + 15) / 16 + 1; ++c) {
             const int gc = start_col + c;
             if (gc < 0 || gc >= level.w) continue;
             const uint8_t tile = level.ids[static_cast<size_t>(gr) * level.w + gc];
@@ -102,7 +102,7 @@ void Renderer::draw_frame(const Frame& frame, int x, int y, bool clip_playfield)
 
 void Renderer::draw_objects(const Assets& assets, const ObjectPool& pool, int hs, int vs) {
     auto draw = [&](const GameObject& obj) {
-        if (!obj.active || !obj.visible) return;
+        if (!obj.active || (width_==kScreenW && !obj.visible)) return;
         if (const auto* frame = assets.frame_at(static_cast<uint32_t>(obj.frame))) {
             draw_frame(*frame, obj.x + frame->x_offset - hs - kMapOriginX,
                        kPlayfieldY + obj.y + frame->y_offset - vs, true);
@@ -123,7 +123,7 @@ void Renderer::draw_objects(const Assets& assets, const ObjectPool& pool, int hs
 
 void Renderer::draw_eggs(const Assets& assets, const ObjectPool& pool, int hs, int vs) {
     for (const auto& obj : pool.objects()) {
-        if (obj.type != 2 || !obj.active || !obj.visible) continue;
+        if (obj.type != 2 || !obj.active || (width_==kScreenW && !obj.visible)) continue;
         if (const auto* frame = assets.frame_at(static_cast<uint32_t>(obj.frame)))
             draw_frame(*frame, obj.x + frame->x_offset - hs - kMapOriginX,
                        kPlayfieldY + obj.y + frame->y_offset - vs, true);
@@ -171,7 +171,7 @@ void Renderer::draw_player(const Assets& assets, const Player& player, int hs, i
 bool Renderer::write_ppm(const std::string& path) const {
     std::ofstream out(path, std::ios::binary);
     if (!out) return false;
-    out << "P6\n" << kScreenW << ' ' << kScreenH << "\n255\n";
+    out << "P6\n" << width_ << ' ' << kScreenH << "\n255\n";
     // pen indices are written as greyscale so the file stays self-describing;
     // callers that need colours apply the palette themselves.
     for (uint8_t pen : pens_) {
