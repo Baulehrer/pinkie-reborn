@@ -38,6 +38,7 @@
 #include "sound_preview.hpp"
 #include "camera.hpp"
 #include "render_viewport.hpp"
+#include "screen_texture.hpp"
 #include "flow.hpp"
 #include "map_screen.hpp"
 #include "shop.hpp"
@@ -389,7 +390,7 @@ int main(int argc, char** argv) {
     bool effect_error_reported=false;
     bool modern_title_shown=false;
     int rendered = 0;
-    bool running = true;
+    bool running = true, runtime_ok = true;
     Uint64 deadline = SDL_GetTicksNS();
     constexpr Uint64 tick_ns = 20000000;
 #ifdef __EMSCRIPTEN__
@@ -487,12 +488,10 @@ int main(int argc, char** argv) {
         const bool wide=settings.widescreen_levels && !game.boss() && !game.ending.active && !game.map_open && !game.shop_open && !game.section_select && !game.demo_active && !game.presentation.active && !game.password_notice && game.state!=pinkie::GameState::Title;
         const auto viewport=pinkie::RenderViewport::level(game.camera,game.level->w,wide);
         if(frame_buffer.width()!=viewport.width){
-            frame_buffer=pinkie::Renderer(viewport.width);
-            if(!headless){
-                SDL_DestroyTexture(texture);
-                texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_XRGB8888,SDL_TEXTUREACCESS_STREAMING,viewport.width,pinkie::kScreenH);
-                if(!texture){std::fprintf(stderr,"viewport texture: %s\n",SDL_GetError());break;}
+            if(!headless && !pinkie::replace_screen_texture(renderer,texture,viewport.width,pinkie::kScreenH)){
+                std::fprintf(stderr,"viewport texture: %s\n",SDL_GetError());runtime_ok=false;break;
             }
+            frame_buffer=pinkie::Renderer(viewport.width);
         }
         frame_buffer.clear(0);
         const auto* boss=game.boss();
@@ -705,7 +704,7 @@ int main(int argc, char** argv) {
         if (frames >= 0 && rendered >= frames) break;
     }
 
-    bool output_ok = true;
+    bool output_ok = runtime_ok;
     if (!screenshot.empty()) {
         if(game.presentation.active)game.presentation.draw(assets,pixels);
         else if(game.password_notice)game.title.draw_notice(*game.base_assets->title_artwork(),game.campaign.completed_sections,pixels);
