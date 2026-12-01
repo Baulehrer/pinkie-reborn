@@ -46,9 +46,9 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 46636323808](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46636323808)
+[CI run 46641609490](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46641609490)
 passed on 1 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
-All 23 public checks passed on each platform. The five native release files and standalone browser HTML were
+All 24 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
 the archives were checked for original game data and the expected architectures.
@@ -63,7 +63,7 @@ imported sample buffer is byte-identical to the RNX source samples. The refreshe
 AppImage also starts a RNX world using the saved import.
 The workflow passed Actionlint validation.
 
-The RNX extension and widescreen preview pass all 23 public checks on all three CI platforms, complete
+The RNX extension and widescreen preview pass all 24 public checks on all three CI platforms, complete
 conversion for all 22 private disk variants, and four targeted ASan/UBSan checks.
 The original 143-file reference remains byte-identical; 36,000 original sound
 states also pass their regression comparison. The graphical RNX import,
@@ -104,3 +104,7 @@ Boss widescreen also passes three targeted ASan/UBSan checks. All five original-
 format boss screenshots remain byte-identical to the preceding CI release.
 The downloaded CI browser HTML passes audio, live widescreen switching and
 persistence checks in each of the five boss arenas.
+
+The vehicle-coasting regression covers both travel and slope directions, settling
+and continued rest, held-control acceleration, flat ground and ice drag. Browser
+checks run at 190% display scaling and reject collapsed canvas layout.
