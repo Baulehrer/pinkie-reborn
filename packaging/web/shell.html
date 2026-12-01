@@ -17,8 +17,8 @@
   button.secondary { background: #493654; color: white; }
   button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #eac778; outline-offset: 3px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-  #canvas { display: block; width: min(100%, calc(80vh * 1.25)); height: auto; margin-inline: auto; background: #000; }
-  #canvas:fullscreen { width: 100vw; height: 100vh; object-fit: contain; }
+  #canvas { display: block; width: min(100%, calc(80vh * 1.25)) !important; height: auto !important; aspect-ratio: 5 / 4; margin-inline: auto; background: #000; }
+  #canvas:fullscreen { width: 100vw !important; height: 100vh !important; object-fit: contain; }
   #canvas[hidden], [hidden] { display: none; }
   #status { min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
   a { color: #ffbbda; }

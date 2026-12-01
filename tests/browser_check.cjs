@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
     headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
   });
   try {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ deviceScaleFactor: 1.9 });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => {
@@ -30,6 +30,12 @@ const { chromium } = require('playwright');
     const url = `http://127.0.0.1:${server.address().port}/`;
     await page.goto(url);
     await page.waitForFunction(() => !document.querySelector('#disks').disabled, null, { timeout: 60000 });
+    // SDL can write rounded inline sizes on fractional-DPI displays. Layout
+    // must keep its own stable size instead of feeding those values back.
+    await page.evaluate(() => {const c=Module.canvas;c.hidden=false;c.style.width='1px';c.style.height='1px';});
+    const bounds=await page.locator('#canvas').boundingBox();
+    assert.ok(bounds.width>300 && bounds.height>200, 'Canvas must resist fractional-DPI size feedback');
+    await page.evaluate(() => {Module.canvas.hidden=true;Module.canvas.style.removeProperty('width');Module.canvas.style.removeProperty('height');});
     assert.equal(await page.locator('#play').isDisabled(), true);
     await page.locator('#disks').setInputFiles([0, 1, 2].map(i => ({
       name: `invalid-${i}.adf`, mimeType: 'application/octet-stream', buffer: Buffer.alloc(901120),
