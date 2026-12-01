@@ -46,7 +46,7 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 46612339620](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46612339620)
+[CI run 46636323808](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46636323808)
 passed on 1 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
 All 23 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
@@ -96,6 +96,11 @@ egg poses and hatchling tables are loaded from that bank rather than embedded
 as original data bytes in the public program.
 
 Optional [widescreen](WIDESCREEN.md) has been checked with both original and RNX
-imports: 2,240 matching recorded simulation ticks, tile coverage at left/middle/
+imports: 3,520 matching recorded simulation ticks, tile coverage at left/middle/
 right map positions, and live browser menu switching. The downloaded CI archive,
 AppImage and HTML also pass targeted widescreen checks.
+
+Boss widescreen also passes three targeted ASan/UBSan checks. All five original-
+format boss screenshots remain byte-identical to the preceding CI release.
+The downloaded CI browser HTML passes audio, live widescreen switching and
+persistence checks in each of the five boss arenas.
