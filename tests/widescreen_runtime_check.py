@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(prefix='pinkie-wide-') as tmp:
     root = Path(tmp)
     replay = root / 'inputs.txt'
     replay.write_text('80 right\n20 right jump\n40 left\n20 fire\n')
-    for level in ['S1L01', 'S2L01', 'S3L01', 'S4L01', 'S5L01', 'S5BOSS', 'ENDGAME']:
+    for level in ['S1L01', 'S2L01', 'S3L01', 'S4L01', 'S5L01', 'S1BOSS', 'S2BOSS', 'S3BOSS', 'S4BOSS', 'S5BOSS', 'ENDGAME']:
         outputs = []
         for wide in [False, True]:
             trace = root / f'{level}-{wide}.json'
@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='pinkie-wide-') as tmp:
             subprocess.run(cmd, env=env, check=True, capture_output=True, timeout=30)
             outputs.append(trace.read_bytes())
             header = image.read_bytes().split(b'\n', 3)[:3]
-            expected = b'456 256' if wide and level not in ['S5BOSS', 'ENDGAME'] else b'320 256'
+            expected = b'456 256' if wide and level != 'ENDGAME' else b'320 256'
             if header != [b'P6', expected, b'255']:
                 raise RuntimeError(f'{level}: unexpected image geometry {header}')
         if outputs[0] != outputs[1]:

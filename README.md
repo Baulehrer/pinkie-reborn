@@ -23,7 +23,7 @@ Downloadable builds are being prepared for Linux, Windows and the browser. The
 play; your data stays on your device. This repository is currently a development version; a finished release is not available yet.
 
 Optional [16:9 widescreen](docs/WIDESCREEN.md) shows more of normal levels while
-keeping the original simulation. Bosses and special screens retain their original format.
+keeping the original simulation. All five boss arenas are included; special screens retain their original format.
 
 ![World 3 in widescreen](docs/screenshots/widescreen-wide.png)
 

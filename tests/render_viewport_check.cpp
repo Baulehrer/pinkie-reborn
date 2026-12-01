@@ -11,6 +11,15 @@ int main(){
     check(middle.width==456 && middle.camera.hs==132 && middle.camera.vs==12 && middle.hud_offset==68);
     check(RenderViewport::level({0,0},100,true).camera.hs==0);
     check(RenderViewport::level({1500,0},100,true).camera.hs==1144);
+    for(int background:{0,400,1599}){
+        const pinkie::Camera actors{640,32};
+        const auto bg=RenderViewport::level({background,48},120,true);
+        const auto boss=RenderViewport::boss(actors,{background,48},120,true);
+        check(boss.width==456 && boss.camera.vs==32);
+        check(boss.camera.hs-actors.hs==bg.camera.hs-background);
+        const auto original=RenderViewport::boss(actors,{background,48},120,false);
+        check(original.width==320 && original.camera.hs==actors.hs);
+    }
     pinkie::Renderer renderer(456);renderer.put_pixel(455,255,1);renderer.put_pixel(456,255,2);
     check(renderer.pens().size()==456*256 && renderer.pens().back()==1);
     pinkie::Assets assets;pinkie::Frame frame;

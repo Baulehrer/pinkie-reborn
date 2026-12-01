@@ -1,4 +1,5 @@
 #include "render.hpp"
+#include "render_viewport.hpp"
 #include "objects.hpp"
 #include "boss1.hpp"
 #include "ending.hpp"
@@ -60,8 +61,11 @@ void Renderer::draw_level(const Assets& assets, const Level& level, int hs, int 
 }
 
 void Renderer::draw_boss(const Assets& assets,const Boss1& boss,const Player& player){
-    draw_level(assets,boss.visual,boss.background_camera.hs,boss.background_camera.vs,boss.clock,false);
-    const int hs=boss.actor_camera.hs+boss.camera_shake.offset,vs=boss.actor_camera.vs;
+    const auto background=RenderViewport::level(boss.background_camera,boss.visual.w,width_!=kScreenW);
+    draw_level(assets,boss.visual,background.camera.hs,background.camera.vs,boss.clock,false);
+    // Translate both layers equally; their relative motion belongs to the boss logic.
+    const int shift=background.camera.hs-boss.background_camera.hs;
+    const int hs=boss.actor_camera.hs+boss.camera_shake.offset+shift,vs=boss.actor_camera.vs;
     const bool player_first=(assets.boss_arena() && assets.boss_arena()->section!=1) || boss.portal.mode;
     if(player_first)draw_player(assets,player,hs,vs);
     for(const auto& actor:boss.actors){
