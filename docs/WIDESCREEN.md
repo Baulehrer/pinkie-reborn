@@ -13,6 +13,17 @@ behaviour. Active objects can be drawn in the additional area; inactive enemies
 are not activated early, so some can appear at the original activation boundary.
 
 Local validation covers 21 public tests and separate-process replay comparisons
-in three RNX worlds, the final boss and the ending (160 ticks each). Recorded
-simulation traces match between modes. Complete cross-platform and browser
-validation is still pending; release packages have not been refreshed yet.
+in all five worlds, the final boss and the ending for both original and RNX
+imports (2,240 compared ticks). Recorded simulation traces match between modes.
+The Chromium preview also passes live menu toggling, texture recreation, audio,
+local import and persisted settings checks. Linux x86_64, ARM64, Windows and browser builds pass
+[CI](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46583036279). The actual
+CI archive passes the replay comparison; its AppImage produces a 456×256 frame.
+The CI HTML passes live switching and persistence checks. Preview packages are
+prepared in the unpublished release draft.
+
+Repeat the private-data comparison without full level playthroughs:
+
+```sh
+python3 tests/widescreen_runtime_check.py build/public/pinkie /path/to/xdg-data-home
+```

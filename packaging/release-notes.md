@@ -13,11 +13,15 @@ passwords; the later editions retain their original codes.
 - Windows x86_64: portable ZIP or per-user installer.
 - Browser: standalone HTML, local disk import and saved options.
 
-Native [CI build](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46405968997)
-passes 20 public checks per platform. The Windows job also checks silent
+Native [CI build](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46583036279)
+passes 21 public checks per platform. The Windows job also checks silent
 installation, startup and uninstallation in a Unicode path. Verify the downloaded
 packages against SHA256SUMS.
 
 The browser preview keeps imported data locally in your browser. Keyboard and
 gamepads are supported; touch controls are not included. This is an unpublished release draft
 for review.
+
+Optional 16:9 widescreen expands normal levels. Enable Widescreen-Level in the
+F1 picture menu. Original format remains the default; bosses and special screens
+retain their original format. Enemy activation keeps its original timing.

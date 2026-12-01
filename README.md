@@ -22,6 +22,9 @@ Downloadable builds are being prepared for Linux, Windows and the browser. The
 [browser preview](docs/BROWSER.md) is a single HTML file: import your disks, then
 play; your data stays on your device. This repository is currently a development version; a finished release is not available yet.
 
+Optional [16:9 widescreen](docs/WIDESCREEN.md) shows more of normal levels while
+keeping the original simulation. Bosses and special screens retain their original format.
+
 ## Controls
 
 Use the in-game options to customise your keyboard, choose a controller and adjust picture and sound settings.

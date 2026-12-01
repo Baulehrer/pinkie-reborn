@@ -46,9 +46,9 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 46405968997](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46405968997)
+[CI run 46583036279](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46583036279)
 passed on 30 November 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
-All 20 public checks passed on each platform. The five native release files and standalone browser HTML were
+All 21 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
 the archives were checked for original game data and the expected architectures.
@@ -63,7 +63,7 @@ imported sample buffer is byte-identical to the RNX source samples. The refreshe
 AppImage also starts a RNX world using the saved import.
 The workflow passed Actionlint validation.
 
-The RNX extension passes all 20 public checks on all three CI platforms, complete
+The RNX extension and widescreen preview pass all 21 public checks on all three CI platforms, complete
 conversion for all 22 private disk variants, and four targeted ASan/UBSan checks.
 The original 143-file reference remains byte-identical; 36,000 original sound
 states also pass their regression comparison. The graphical RNX import,
@@ -94,3 +94,8 @@ reference, the previous 142 resources remain byte-identical; the additional
 `s1/engine.bin` contains the linked original data bank. HUD, map motion, boss art,
 egg poses and hatchling tables are loaded from that bank rather than embedded
 as original data bytes in the public program.
+
+Optional [widescreen](WIDESCREEN.md) has been checked with both original and RNX
+imports: 2,240 matching recorded simulation ticks, tile coverage at left/middle/
+right map positions, and live browser menu switching. The downloaded CI archive,
+AppImage and HTML also pass targeted widescreen checks.
