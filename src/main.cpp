@@ -37,7 +37,7 @@
 #include "sharp_scaler.hpp"
 #include "sound_preview.hpp"
 #include "camera.hpp"
-#include "render_viewport.hpp"
+#include "game_viewport.hpp"
 #include "screen_texture.hpp"
 #include "flow.hpp"
 #include "map_screen.hpp"
@@ -485,8 +485,7 @@ int main(int argc, char** argv) {
             }
             if (music && !sound_preview.active()) music->effect_tick(!options.active && (game.player.physics_tick!=before_tick || game.state==pinkie::GameState::Title || game.map_open) && game.player.sound_event ? game.player.sound_event : 1);
         }
-        const bool wide=settings.widescreen_levels && !game.boss() && !game.ending.active && !game.map_open && !game.shop_open && !game.section_select && !game.demo_active && !game.presentation.active && !game.password_notice && game.state!=pinkie::GameState::Title;
-        const auto viewport=pinkie::RenderViewport::level(game.camera,game.level->w,wide);
+        const auto viewport=pinkie::render_viewport_for(game,settings.widescreen_levels);
         if(frame_buffer.width()!=viewport.width){
             if(!headless && !pinkie::replace_screen_texture(renderer,texture,viewport.width,pinkie::kScreenH)){
                 std::fprintf(stderr,"viewport texture: %s\n",SDL_GetError());runtime_ok=false;break;

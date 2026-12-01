@@ -31,3 +31,8 @@ python3 tests/widescreen_runtime_check.py build/public/pinkie /path/to/xdg-data-
 Format changes keep the current texture until a replacement is created. A failed
 allocation reports failure and preserves the existing texture. Public software-
 renderer tests cover allocation failure and repeated 320/456-pixel transitions.
+
+The public `game-viewport` test checks format selection across title, map, shop,
+demo, presentation, password notices, all five bosses and ending, including the
+return to a normal wide level. Death and exit animations keep the normal level
+view. These checks use synthetic state and need no original disks.
