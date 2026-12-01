@@ -8,6 +8,15 @@ centred. A separate drawing camera clamps the view to the map edges. Maps narrow
 than 456 pixels, bosses, demos, world maps, shops and ending screens retain the
 original format. Existing artwork and disk imports need no changes.
 
+## Same scene, wider view
+
+Both captures use the same RNX world, starting state and 160 simulation ticks,
+rendered by the verified CI build. Widescreen reveals more existing map geometry.
+
+| Original format | Widescreen 16:9 |
+| --- | --- |
+| ![Original World 3 scene](screenshots/widescreen-original.png) | ![Wider World 3 scene](screenshots/widescreen-wide.png) |
+
 Simulation camera, activation ranges and object visibility flags retain original
 behaviour. Active objects can be drawn in the additional area; inactive enemies
 are not activated early, so some can appear at the original activation boundary.

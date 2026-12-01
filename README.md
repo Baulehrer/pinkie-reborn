@@ -25,6 +25,8 @@ play; your data stays on your device. This repository is currently a development
 Optional [16:9 widescreen](docs/WIDESCREEN.md) shows more of normal levels while
 keeping the original simulation. Bosses and special screens retain their original format.
 
+![World 3 in widescreen](docs/screenshots/widescreen-wide.png)
+
 ## Controls
 
 Use the in-game options to customise your keyboard, choose a controller and adjust picture and sound settings.
