@@ -105,6 +105,8 @@ format boss screenshots remain byte-identical to the preceding CI release.
 The downloaded CI browser HTML passes audio, live widescreen switching and
 persistence checks in each of the five boss arenas.
 
-The vehicle-coasting regression covers both travel and slope directions, settling
-and continued rest, held-control acceleration, flat ground and ice drag. Browser
+The vehicle-coasting regression covers original slope acceleration without extra
+drag in both travel directions, held controls, flat ground and ice drag. An
+unmodified 68000 reference matches 2,400 pre-fix native motion states in a
+synthetic valley; the added ramp friction has therefore been reverted. Browser
 checks run at 190% display scaling and reject collapsed canvas layout.

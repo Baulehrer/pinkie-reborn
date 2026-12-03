@@ -26,6 +26,6 @@ Optional 16:9 widescreen expands normal levels and all five boss arenas. Enable 
 F1 picture menu. Original format remains the default; special screens
 retain their original format. Enemy activation keeps its original timing.
 
-Fixes: coasting on ramps now loses momentum instead of rolling endlessly between
-hills. Browser startup also keeps a visible canvas at fractional display scaling
-(including 190%).
+Original vehicle coasting is restored: slope forces retain their original
+behaviour, including sustained oscillation in a valley without flat sections.
+Browser startup keeps a visible canvas at fractional display scaling (including 190%).
