@@ -46,8 +46,8 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 46641609490](https://github.com/Baulehrer/pinkie-reborn/actions/runs/46641609490)
-passed on 1 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
+[CI run 47085660881](https://github.com/Baulehrer/pinkie-reborn/actions/runs/47085660881)
+passed on 3 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
 All 24 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
@@ -110,3 +110,7 @@ drag in both travel directions, held controls, flat ground and ice drag. An
 unmodified 68000 reference matches 2,400 pre-fix native motion states in a
 synthetic valley; the added ramp friction has therefore been reverted. Browser
 checks run at 190% display scaling and reject collapsed canvas layout.
+
+Restoring original ramp coasting also passes the archived private vehicle
+references: 4,096 charged-jump helper cases, 4,096 vehicle-motion ticks, 640 water
+entry states and 30,720 watercraft ticks. No original fixtures are bundled.
