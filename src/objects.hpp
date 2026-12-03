@@ -122,6 +122,8 @@ public:
         else checkpoint_.board();
     }
     void clear_checkpoint(){checkpoint_={};}
+    void restore_checkpoint(const Checkpoint& value){checkpoint_=value;}
+    void restore_parked_vehicle(const Vehicle& value){vehicle_=value;}
     void set_jump_upgrade(bool enabled){vehicle_.upgrades=(vehicle_.upgrades&~4u)|(enabled?4:0);}
     void set_weapon_upgrade(bool enabled){vehicle_.upgrades=(vehicle_.upgrades&~2u)|(enabled?2:0);}
     void set_upgrades(uint16_t mask,int section=0){vehicle_.upgrades=mask&255;vehicle_.section=section;}

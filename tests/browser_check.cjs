@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => {
       assert.equal(request.method(), 'GET', 'Game disks must never be uploaded');
-      assert.ok(request.url().startsWith('http://127.0.0.1:') || request.url().startsWith('data:'), 'Single file must work offline');
+      assert.ok(request.url().startsWith('http://127.0.0.1:') || request.url().startsWith('data:') || request.url().startsWith('blob:http://127.0.0.1:'), 'Single file must work offline');
     });
     const url = `http://127.0.0.1:${server.address().port}/`;
     await page.goto(url);
@@ -53,6 +53,26 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => !document.querySelector('#disks').disabled);
     assert.equal(await page.evaluate(() => Module.FS.readFile('/persist/config/pinkie-port/settings.ini', { encoding: 'utf8' })), 'master_volume=37\n');
     console.log('PASS: single-file boot, invalid disk rejection, temporary disk cleanup, IndexedDB reload');
+    // Independently encoded, data-free v1 progress fixture (native CLI uses the same format).
+    const saveHeader=Buffer.from([80,75,83,86,0,1,5,...Buffer.from('S1L01')]);
+    const values=Buffer.alloc(10);values.writeUInt32BE(12345);values[4]=2;values[5]=145;values.writeUInt16BE(777,6);values[8]=42;values[9]=1;
+    const unlocked=Buffer.alloc(100);unlocked[0]=1;
+    const mapFields=Buffer.from([0,0,0,0,1,0,0,0,8,62,242,0]);
+    const payload=Buffer.concat([saveHeader,values,unlocked,Buffer.alloc(100),Buffer.alloc(100,7),mapFields]);
+    let sum=2166136261;for(const byte of payload)sum=Math.imul(sum^byte,16777619)>>>0;
+    const footer=Buffer.alloc(4);footer.writeUInt32BE(sum);
+    const saveFixture=Buffer.concat([payload,footer]);
+    await page.locator('#import-progress').setInputFiles({name:'portable.pinkiesave',mimeType:'application/octet-stream',buffer:saveFixture});
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Save imported.'));
+    const downloadPromise=page.waitForEvent('download');await page.locator('#export-progress').click();
+    const download=await downloadPromise;assert.deepEqual(fs.readFileSync(await download.path()),saveFixture);
+    await page.locator('#import-progress').setInputFiles({name:'damaged.pinkiesave',mimeType:'application/octet-stream',buffer:Buffer.from('damaged')});
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Save import failed:'));
+    assert.deepEqual(Buffer.from(await page.evaluate(()=>Array.from(Module.FS.readFile('/persist/data/pinkie/progress.pinkiesave')))),saveFixture);
+    await page.reload();await page.waitForFunction(()=>!document.querySelector('#disks').disabled);
+    assert.equal(await page.locator('#export-progress').isDisabled(),false);
+    console.log('PASS: portable progress import/export, reload and damaged-import preservation');
+
 
     if (process.env.PINKIE_WEB_ADFS) {
       await page.addInitScript(() => {

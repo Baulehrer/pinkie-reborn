@@ -34,6 +34,8 @@
     <div class="actions">
       <button id="import" disabled>Import disks</button>
       <button id="play" disabled>Play</button>
+      <button id="export-progress" class="secondary" disabled>Export save</button>
+      <label>Import save <input id="import-progress" type="file" accept=".pinkiesave" disabled></label>
     </div>
   </section>
   <p id="status" role="status" aria-live="polite">Loading the game…</p>
@@ -57,12 +59,14 @@
 </main>
 <script>
   'use strict';
-  const ui = Object.fromEntries(['setup','disks','import','play','status','canvas','fullscreen','save','restart']
+  const ui = Object.fromEntries(['setup','disks','import','play','status','canvas','fullscreen','save','restart','export-progress','import-progress']
     .map(id => [id, document.getElementById(id)]));
   let initialized = false, started = false, busy = false, storageAvailable = false;
   let syncing = null, dirty = false;
   function status(message) { ui.status.textContent = message; }
   function controls() {
+    ui['import-progress'].disabled = !initialized || busy || started;
+    ui['export-progress'].disabled = !initialized || busy || started || !Module.FS.analyzePath('/persist/data/pinkie/progress.pinkiesave').exists;
     ui.disks.disabled = !initialized || busy || started;
     ui.import.disabled = !initialized || busy || started || ui.disks.files.length !== 3;
     ui.play.disabled = !initialized || busy || started || !Module.ccall('pinkie_web_ready', 'number', [], []);
@@ -106,6 +110,23 @@
       controls();
     }
   };
+  ui['export-progress'].addEventListener('click', () => {
+    const bytes=Module.FS.readFile('/persist/data/pinkie/progress.pinkiesave');
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+    const link=document.createElement('a');link.href=url;link.download='Pinkie.pinkiesave';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  ui['import-progress'].addEventListener('change', async () => {
+    const file=ui['import-progress'].files[0];if(!file || busy || started)return;
+    if(file.size>1024){status('Invalid save file.');return;}
+    busy=true;controls();
+    try{
+      Module.FS.writeFile('/incoming/progress.pinkiesave',new Uint8Array(await file.arrayBuffer()));
+      const error=Module.ccall('pinkie_web_import_save','string',[],[]);if(error)throw new Error(error);
+      await save();if(storageAvailable)status('Save imported. Click Play, then choose Spielstand fortsetzen in the main menu.');
+    }catch(error){status('Save import failed: '+error.message);}
+    finally{try{Module.FS.unlink('/incoming/progress.pinkiesave');}catch(_){}busy=false;ui['import-progress'].value='';controls();}
+  });
   ui.disks.addEventListener('change', controls);
   ui.import.addEventListener('click', async () => {
     if (busy || started || ui.disks.files.length !== 3) return;

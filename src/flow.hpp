@@ -6,6 +6,7 @@
 
 #include "assets.hpp"
 #include "campaign.hpp"
+#include "save_progress.hpp"
 #include "map_motion.hpp"
 #include "camera.hpp"
 #include "input.hpp"
@@ -98,6 +99,11 @@ struct Game {
     // enables the original fixed-pool portal sequence.
     bool start(const Assets& assets, size_t level_index,bool play_intro=false,bool jump_upgrade=false,bool weapon_upgrade=false,bool bridge_upgrade=false,bool water_upgrade=false,uint16_t extra_upgrades=0);
     void tick(const InputState& in);
+    uint64_t entry_revision=0;
+    SaveProgress entry_progress;
+    bool restore_progress(const SaveProgress& saved);
+    SaveProgress map_progress() const;
+
     const std::string& level_name() const;
 private:
     std::vector<LevelSource> catalog_;

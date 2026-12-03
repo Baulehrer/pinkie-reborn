@@ -1,4 +1,5 @@
 #include "assets.hpp"
+#include "save_progress.hpp"
 #include "import/user_imports.hpp"
 #include "import_wizard.hpp"
 #include <emscripten.h>
@@ -8,6 +9,12 @@ std::string import_error;
 }
 
 extern "C" {
+EMSCRIPTEN_KEEPALIVE const char* pinkie_web_import_save(){
+    pinkie::SaveProgress progress;
+    if(pinkie::read_progress("/incoming/progress.pinkiesave",progress,import_error) &&
+       pinkie::write_progress(pinkie::import::user_data_root()/"progress.pinkiesave",progress,import_error))return "";
+    return import_error.c_str();
+}
 EMSCRIPTEN_KEEPALIVE int pinkie_web_ready() {
     for(const auto& path:pinkie::import::imported_asset_paths(pinkie::import::user_data_root())) {
         pinkie::Assets assets;std::string error;

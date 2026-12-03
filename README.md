@@ -27,6 +27,12 @@ keeping the original simulation. All five boss arenas are included; special scre
 
 ![World 3 in widescreen](docs/screenshots/widescreen-wide.png)
 
+## Save and continue
+
+Progress is saved automatically at safe checkpoints. Choose **Spielstand fortsetzen**
+to continue. [Export/import](docs/SAVEGAMES.md) moves saves between desktop and browser.
+Gameplay pauses when the game loses focus; choose **Fortsetzen** to resume.
+
 ## Controls
 
 Use the in-game options to customise your keyboard, choose a controller and adjust picture and sound settings.

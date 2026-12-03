@@ -19,5 +19,10 @@ int main(){
     s.sound_profile=2;s.stereo_width=20;s.alternate_music=true;key(SDLK_UP);key(SDLK_UP);key(SDLK_UP);key(SDLK_RETURN);ok &= s.sound_profile==0&&s.stereo_width==100&&!s.alternate_music;
     menu.open_root(false);menu.can_give_up=false;menu.request=pinkie::OptionsMenu::Request::None;key(SDLK_DOWN);key(SDLK_DOWN);key(SDLK_RETURN);key(SDLK_RETURN);ok &= menu.active&&menu.request==pinkie::OptionsMenu::Request::None;
     menu.open_root(false);key(SDLK_UP);key(SDLK_RETURN);ok &= !menu.quit;key(SDLK_RETURN);ok &= menu.quit;
+    menu.quit=false;menu.can_continue=true;menu.request=pinkie::OptionsMenu::Request::None;
+    menu.open_root(true);key(SDLK_RETURN);ok &= menu.request==pinkie::OptionsMenu::Request::ContinueSave&&!menu.active;
+    menu.request=pinkie::OptionsMenu::Request::None;menu.open_root(true);key(SDLK_DOWN);key(SDLK_RETURN);
+    ok &= menu.active&&menu.request==pinkie::OptionsMenu::Request::None;key(SDLK_RETURN);
+    ok &= menu.request==pinkie::OptionsMenu::Request::NewGame&&!menu.active;
     std::puts(ok?"Root actions, keyboard/pad conflict swap, hotplug passthrough and quit confirmation passed":"Options menu failed");return ok?0:1;
 }

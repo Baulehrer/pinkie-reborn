@@ -31,7 +31,7 @@ target_link_libraries(pinkie-adf-check PRIVATE pinkie_import)
 add_executable(pinkie-import src/import/import_main.cpp)
 target_link_libraries(pinkie-import PRIVATE pinkie_import)
 
-add_library(pinkie_core src/assets.cpp src/render.cpp src/player.cpp
+add_library(pinkie_core src/save_progress.cpp src/assets.cpp src/render.cpp src/player.cpp
                         src/map_presentation.cpp src/title.cpp src/ending.cpp src/boss5.cpp src/boss4.cpp src/boss3.cpp src/boss2.cpp src/boss1.cpp src/boss.cpp src/climber.cpp src/transport.cpp src/drop.cpp src/sentry.cpp src/shocker.cpp src/carrier.cpp src/hunter.cpp src/marker.cpp src/shop.cpp src/shop_actors.cpp src/shop_room.cpp src/shop_exit.cpp src/shop_entry.cpp src/map_screen.cpp src/campaign.cpp src/contacts.cpp src/vehicle_water.cpp src/vehicle_bridge.cpp src/vehicle_weapon.cpp src/display.cpp src/checkpoint.cpp src/portal.cpp src/sfx.cpp src/idle.cpp src/tail.cpp src/walker.cpp src/roamer.cpp src/crusher.cpp src/bouncer.cpp src/egg.cpp src/original_random.cpp src/vehicle.cpp src/gate.cpp src/input.cpp src/replay.cpp src/objects.cpp src/hud.cpp src/flow.cpp)
 target_include_directories(pinkie_core PUBLIC src)
 target_link_libraries(pinkie_core PUBLIC SDL3::SDL3 pinkie_platform)
@@ -277,4 +277,21 @@ if(BUILD_TESTING)
     add_executable(pinkie-vehicle-coasting-check tests/vehicle_coasting_check.cpp)
     target_link_libraries(pinkie-vehicle-coasting-check PRIVATE pinkie_core)
     add_test(NAME vehicle-coasting COMMAND pinkie-vehicle-coasting-check)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(pinkie-focus-pause-check tests/focus_pause_check.cpp)
+    target_include_directories(pinkie-focus-pause-check PRIVATE src)
+    target_link_libraries(pinkie-focus-pause-check PRIVATE SDL3::SDL3)
+    add_test(NAME focus-pause COMMAND pinkie-focus-pause-check)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(pinkie-save-progress-check tests/save_progress_check.cpp)
+    target_link_libraries(pinkie-save-progress-check PRIVATE pinkie_core)
+    add_test(NAME save-progress COMMAND pinkie-save-progress-check)
+endif()
+
+if(BUILD_TESTING AND Python3_EXECUTABLE)
+    add_test(NAME save-cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/save_cli_check.py" "$<TARGET_FILE:pinkie>")
 endif()

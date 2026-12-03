@@ -24,6 +24,12 @@ void Game::enter_level(size_t index) {
     give_up_pending_=false;queued_give_up_=false;
     map_view={};map_retry=false;map_pending_level=-1;
     const auto& source = catalog_.at(index);
+    entry_progress={campaign,source.pack->level_at(source.index)->name,player.score,player.lives,upgrades_,objects.random_state()};
+    entry_progress.checkpoint=objects.checkpoint();entry_progress.parked_vehicle=objects.vehicle();
+    if(entry_progress.checkpoint.captured && entry_progress.checkpoint.level>=0 && size_t(entry_progress.checkpoint.level)<catalog_.size()){
+        const auto& parked=catalog_[entry_progress.checkpoint.level];entry_progress.checkpoint_level=parked.pack->level_at(parked.index)->name;
+    }
+    ++entry_revision;
     assets = source.pack;
     boss1={};boss2={};boss3={};boss4={};boss5={};ending={};ending_message=-1;
     runtime_level = *assets->level_at(source.index);
@@ -98,6 +104,7 @@ bool Game::start_catalog(const Assets& base, std::vector<LevelSource> catalog, s
             campaign.traversed[*Campaign::index(initial_route->section,walk.node)]|=walk.returns[walk.node-1];
         }
     }
+    entry_progress.campaign=campaign;
     return true;
 }
 
@@ -529,3 +536,45 @@ const std::string& Game::level_name() const {
 }
 
 }  // namespace pinkie
+
+namespace pinkie {
+bool Game::restore_progress(const SaveProgress& saved){
+    try{(void)encode_progress(saved);}catch(const std::exception&){return false;}
+    size_t index=catalog_.size();
+    for(size_t i=0;i<catalog_.size();++i)if(catalog_[i].pack->level_at(catalog_[i].index)->name==saved.level){index=i;break;}
+    if(index==catalog_.size())return false;
+    Checkpoint parked=saved.checkpoint;
+    if(parked.captured){size_t found=catalog_.size();for(size_t i=0;i<catalog_.size();++i)if(catalog_[i].pack->level_at(catalog_[i].index)->name==saved.checkpoint_level){found=i;break;}if(found==catalog_.size())return false;parked.level=static_cast<int16_t>(found);}
+    campaign=saved.campaign;upgrades_=saved.upgrades;player=Player{};player.score=saved.score;player.lives=saved.lives;
+    for(size_t i=0;i<catalog_.size();++i){const auto route=stage_route(catalog_[i].pack->level_at(catalog_[i].index)->name);egg_masks[i]=route?campaign.remaining(route->section,route->node):7;}
+    objects=ObjectPool{};if(parked.captured)objects.restore_parked_vehicle(saved.parked_vehicle);objects.restore_checkpoint(parked);objects.random_state()=saved.random;
+    map_open=shop_open=shop_physical=section_select=password_notice=demo_active=false;
+    map_on_foot=false;map_parked_node=0;map_parked_frame=0x83ef2;map_flag_node=0;map_cursor={};map_section=-1;
+    selected_section=stage_route(saved.level)?stage_route(saved.level)->section:0;
+    shop_sold.fill(false);shop_selection=0;shop_room_state.ready=false;shop_room_state.entry.active=false;shop_room_state.exit.handler=0;
+    deaths=0;
+    presentation={};previous_={};map_enabled=true;
+    enter_level(index);
+    if(saved.on_map){
+        open_map();map_section=saved.map_section;selected_section=saved.selected_section;section_select=saved.section_select;
+        password_notice=false;pending_section=-1;section_colors.fill(0);map_on_foot=saved.map_on_foot;
+        map_parked_node=saved.parked_node;map_parked_frame=saved.parked_frame;map_cursor={};map_cursor.node=saved.map_node;map_cursor.handler=0x81750;
+        const auto& point=map_nodes.at(map_section*12+map_cursor.node-1);map_cursor.x=point.x;map_cursor.y=point.y;
+        if(parked.captured)objects.restore_parked_vehicle(saved.parked_vehicle);
+        objects.set_map_on_foot(map_on_foot);objects.random_state()=saved.random;prepare_map_art(0);
+    }
+    return true;
+}
+SaveProgress Game::map_progress() const {
+    SaveProgress progress{campaign,level_name(),player.score,player.lives,upgrades_,objects.random_state()};
+    progress.on_map=true;progress.section_select=section_select;progress.selected_section=static_cast<uint8_t>(selected_section);
+    progress.map_section=static_cast<uint8_t>(map_section);progress.map_node=static_cast<uint8_t>(map_cursor.node);
+    progress.map_on_foot=map_on_foot;progress.parked_node=static_cast<uint8_t>(map_parked_node);progress.parked_frame=map_parked_frame;
+    progress.checkpoint=objects.checkpoint();progress.parked_vehicle=objects.vehicle();
+    if(progress.checkpoint.captured && progress.checkpoint.level>=0 && size_t(progress.checkpoint.level)<catalog_.size()){
+        const auto& parked=catalog_[progress.checkpoint.level];progress.checkpoint_level=parked.pack->level_at(parked.index)->name;
+    }
+    return progress;
+}
+
+}

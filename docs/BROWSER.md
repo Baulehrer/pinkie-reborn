@@ -11,6 +11,9 @@ private browsing can remove them. If storage is unavailable, session play still
 works and the page reports the saving failure. **Retry saving** retries without
 reimporting. **Return to start** saves before reloading the page.
 
+[Save checkpoints and export/import](SAVEGAMES.md) work locally. The game pauses
+when focus is lost and waits for you to resume.
+
 Keyboard and gamepads use the same native input code. Click the game to focus it;
 F1 opens options. The page's Fullscreen button uses the browser's fullscreen
 request. Sound requires interaction. On-screen touch controls are not included.

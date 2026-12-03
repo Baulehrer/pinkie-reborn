@@ -29,3 +29,7 @@ retain their original format. Enemy activation keeps its original timing.
 Original vehicle coasting is restored: slope forces retain their original
 behaviour, including sustained oscillation in a valley without flat sections.
 Browser startup keeps a visible canvas at fractional display scaling (including 190%).
+
+Automatic progress checkpoints and main-menu Continue are available. Export/import
+works between desktop and browser. Active gameplay pauses when focus is lost and
+waits for explicit resume. Saves do not include original game files.

@@ -38,6 +38,8 @@
 #include "sound_preview.hpp"
 #include "camera.hpp"
 #include "game_viewport.hpp"
+#include "focus_pause.hpp"
+#include "save_dialog.hpp"
 #include "screen_texture.hpp"
 #include "flow.hpp"
 #include "map_screen.hpp"
@@ -81,6 +83,7 @@ std::string asset_dir() {
 }  // namespace
 
 int main(int argc, char** argv) {
+    std::string export_save,import_save;
     std::string level_name;
     bool level_requested = false;
     std::string asset_path = asset_dir();
@@ -119,6 +122,8 @@ int main(int argc, char** argv) {
                       "  --screenshot FILE    Save a PPM image headless\n"
                       "  --replay FILE        Play recorded inputs\n"
                       "  --trace FILE         Save a JSON state trace\n"
+                      "  --export-save FILE   Export saved level progress\n"
+                      "  --import-save FILE   Import saved level progress\n"
                       "  --help, -h           Show this help\n"
                       "  --version            Show the port version\n\n"
                       "Data: saved imports in your user data folder, or installed share/pinkie/assets/s1.\n"
@@ -129,6 +134,8 @@ int main(int argc, char** argv) {
             std::printf("Pinkie Reborn %s\n", PINKIE_VERSION);
             return 0;
         }
+        else if (arg == "--export-save") export_save=next("--export-save");
+        else if (arg == "--import-save") import_save=next("--import-save");
         else if (arg == "--level") {
             level_name = next("--level");
             level_requested = true;
@@ -179,6 +186,15 @@ int main(int argc, char** argv) {
         }
     }
 
+    if(!export_save.empty() || !import_save.empty()){
+        if(!export_save.empty() && !import_save.empty()){std::fprintf(stderr,"Choose import or export\n");return 2;}
+        const auto local=pinkie::import::user_data_root()/"progress.pinkiesave";
+        pinkie::SaveProgress progress;std::string message;
+        const auto source=import_save.empty()?local:pinkie::utf8_path(import_save);
+        const auto destination=export_save.empty()?local:pinkie::utf8_path(export_save);
+        if(!pinkie::read_progress(source,progress,message) || !pinkie::write_progress(destination,progress,message)){std::fprintf(stderr,"Save: %s\n",message.c_str());return 1;}
+        std::puts("Spielstand uebertragen");return 0;
+    }
     if(start_on_presentation && (start_on_title || start_on_map || linear_campaign || level_requested)){std::fprintf(stderr,"--presentation cannot be combined with --title, --level, --level-map or --linear-campaign\n");return 2;}
     if (start_on_map && linear_campaign) {
         std::fprintf(stderr, "--linear-campaign and --level-map cannot be combined\n");
@@ -389,6 +405,14 @@ int main(int argc, char** argv) {
     pinkie::SharpScaler sharp_scaler;
     bool effect_error_reported=false;
     bool modern_title_shown=false;
+    const auto progress_path=pinkie::import::user_data_root()/"progress.pinkiesave";
+    pinkie::SaveProgress saved_progress;std::string progress_error;
+    options.can_continue=pinkie::read_progress(progress_path,saved_progress,progress_error);
+    uint64_t last_saved_entry=0;std::optional<pinkie::SaveProgress> last_written_progress;
+#ifndef __EMSCRIPTEN__
+    pinkie::SaveDialog save_dialog;
+#endif
+    pinkie::FocusPause focus_pause;bool focus_audio_paused=false;
     int rendered = 0;
     bool running = true, runtime_ok = true;
     Uint64 deadline = SDL_GetTicksNS();
@@ -414,16 +438,42 @@ int main(int argc, char** argv) {
             }
             if(music && event.type==SDL_EVENT_AUDIO_DEVICE_REMOVED && !event.adevice.recording){if(!music->device_removed(event.adevice.which))std::fprintf(stderr,"audio output lost: %s\n",SDL_GetError());}
             if(music && event.type==SDL_EVENT_AUDIO_DEVICE_ADDED && !event.adevice.recording && !music->output_active())music->start();
+#ifndef __EMSCRIPTEN__
+            if(!headless && game.state==pinkie::GameState::Title && options.main_menu_open() && event.type==SDL_EVENT_KEY_DOWN && !event.key.repeat && (event.key.key==SDLK_F7 || event.key.key==SDLK_F8)){
+                options.open_root(true);save_dialog.open(window,event.key.key==SDLK_F8);continue;
+            }
+#endif
+            if(!headless && focus_pause.handle(event,rendered>0 && game.state!=pinkie::GameState::Title)){
+                options.open_root(game.state==pinkie::GameState::Title);
+                SDL_Event released{};released.type=SDL_EVENT_WINDOW_FOCUS_LOST;input.handle(released);
+                if(sound_preview.active())sound_preview.stop();
+            }
+            if(!focus_pause.focused && ((event.type>=SDL_EVENT_KEY_DOWN && event.type<SDL_EVENT_MOUSE_MOTION) ||
+               event.type==SDL_EVENT_MOUSE_BUTTON_DOWN || event.type==SDL_EVENT_MOUSE_BUTTON_UP || event.type==SDL_EVENT_MOUSE_WHEEL ||
+               event.type==SDL_EVENT_GAMEPAD_BUTTON_DOWN || event.type==SDL_EVENT_GAMEPAD_BUTTON_UP || event.type==SDL_EVENT_GAMEPAD_AXIS_MOTION))continue;
             options.observe_input(event);
             const bool was_open=options.active;
             if(!headless && options.handle(event,settings,window,renderer)){
                 if(was_open!=options.active){input.suppress_gamepads_until_release();SDL_Event released{};released.type=SDL_EVENT_WINDOW_FOCUS_LOST;input.handle(released);released.type=SDL_EVENT_WINDOW_FOCUS_GAINED;input.handle(released);}
             }else input.handle(event);
         }
+#ifndef __EMSCRIPTEN__
+        if(const auto transfer=save_dialog.take()){
+            pinkie::SaveProgress progress;
+            const auto source=transfer->importing?transfer->path:progress_path;
+            const auto destination=transfer->importing?progress_path:transfer->path;
+            const bool success=pinkie::read_progress(source,progress,progress_error) && pinkie::write_progress(destination,progress,progress_error);
+            if(success && transfer->importing)options.can_continue=true;
+            options.open_root(true);options.notify(success?"Spielstand uebertragen":"Spielstand-Uebertragung fehlgeschlagen");
+        }
+#endif
         if(options.quit)break;
         if(options.request!=pinkie::OptionsMenu::Request::None){
             const auto request=options.request;options.request=pinkie::OptionsMenu::Request::None;
-            if(request==pinkie::OptionsMenu::Request::NewGame)game.start_from_menu();
+            if(request==pinkie::OptionsMenu::Request::ContinueSave){
+                if(!pinkie::read_progress(progress_path,saved_progress,progress_error) || !game.restore_progress(saved_progress)){options.open_root(true);options.notify("Spielstand kann nicht geladen werden");}
+            }
+            else if(request==pinkie::OptionsMenu::Request::NewGame)game.start_from_menu();
             else if(request==pinkie::OptionsMenu::Request::Demo)game.start_from_menu(true);
             else if(request==pinkie::OptionsMenu::Request::Password)game.open_password_from_menu();
             else if(request==pinkie::OptionsMenu::Request::Title){game.open_title();modern_title_shown=false;}
@@ -438,7 +488,27 @@ int main(int argc, char** argv) {
         const bool map_controls=game.map_open&&!game.shop_open&&!game.section_select&&!game.password_notice;
         const auto controls = replay_path.empty() ? input.state(map_controls) : replay.at(rendered);
         const auto before_tick=game.player.physics_tick;
-        if(!options.active)game.tick(controls);
+        const bool safe_map=game.map_open && !game.shop_open && !game.password_notice && (game.section_select || game.map_cursor.handler==0x81750);
+        const bool safe_entry=game.entry_revision!=last_saved_entry && game.state==pinkie::GameState::Playing && !game.map_open && !game.shop_open && !game.presentation.active;
+        if(!headless && !game.demo_active && game.state!=pinkie::GameState::Title && (safe_map || safe_entry)){
+            const auto checkpoint=safe_map?game.map_progress():game.entry_progress;
+            if(!last_written_progress || !pinkie::same_progress_checkpoint(*last_written_progress,checkpoint)){
+                if(pinkie::write_progress(progress_path,checkpoint,progress_error)){
+                    last_written_progress=checkpoint;options.can_continue=true;
+#ifdef __EMSCRIPTEN__
+                    EM_ASM({if(Module.pinkieSave)Module.pinkieSave();});
+#endif
+                }else{last_written_progress=checkpoint;options.open_root(false);options.notify("Spielstand konnte nicht gespeichert werden");}
+            }
+            last_saved_entry=game.entry_revision;
+        }
+        if(!headless && !focus_pause.focused && rendered>0 && game.state!=pinkie::GameState::Title && !focus_pause.active){focus_pause.active=true;options.open_root(false);}
+        focus_pause.resume(!options.active);
+        if(!options.active && !focus_pause.active)game.tick(controls);
+        if(music && !sound_preview.active()){
+            if(focus_pause.active){music->pause_output(true);focus_audio_paused=true;}
+            else if(focus_audio_paused){music->pause_output(false);focus_audio_paused=false;}
+        }
         if(!no_audio){
             const bool stage_ended=game.presentation.active || game.password_notice || (game.ending.active && game.ending_message>=0 && game.ending_message<3) || (game.map_open ? game.campaign.finished() : (game.state==pinkie::GameState::LevelComplete || game.state==pinkie::GameState::PackComplete || game.state==pinkie::GameState::GameOver));
             const bool title_screen=game.state==pinkie::GameState::Title;
@@ -668,7 +738,7 @@ int main(int argc, char** argv) {
                 if(music)music->pause_output(true);
                 sound_preview.tick(settings);
                 if(!sound_preview.active()){if(music)music->pause_output(false);options.notify("Klangtest abgeschlossen");}
-            }else if(music){music->set_sound_profile(settings.sound_profile,settings.stereo_width);music->set_volumes(settings.master_volume,settings.music_volume,settings.effect_volume,settings.muted);music->pump(882);}
+            }else if(music && !focus_pause.active){music->set_sound_profile(settings.sound_profile,settings.stereo_width);music->set_volumes(settings.master_volume,settings.music_volume,settings.effect_volume,settings.muted);music->pump(882);}
             std::string title = "Pinkie Reborn — " + game.level_name() + " — Eier: " + std::to_string(game.objects.collected()) + "/3 — Punkte: " + std::to_string(game.player.score);
             if(game.ending.active)title="Pinkie Reborn — Schlusssequenz";
             if(game.state==pinkie::GameState::Title)title=game.presentation.active?"Pinkie Reborn — Originalvorspann":"Pinkie Reborn — Hoch/Runter waehlt, Feuer/Enter bestaetigt";
