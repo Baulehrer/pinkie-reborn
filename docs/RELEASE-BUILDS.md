@@ -46,9 +46,9 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 47085660881](https://github.com/Baulehrer/pinkie-reborn/actions/runs/47085660881)
+[CI run 47214051006](https://github.com/Baulehrer/pinkie-reborn/actions/runs/47214051006)
 passed on 3 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
-All 24 public checks passed on each platform. The five native release files and standalone browser HTML were
+All 27 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
 generated. The downloaded files were independently checked against those hashes;
 the archives were checked for original game data and the expected architectures.
@@ -114,3 +114,10 @@ checks run at 190% display scaling and reject collapsed canvas layout.
 Restoring original ramp coasting also passes the archived private vehicle
 references: 4,096 charged-jump helper cases, 4,096 vehicle-motion ticks, 640 water
 entry states and 30,720 watercraft ticks. No original fixtures are bundled.
+
+Portable progress checkpoints pass all 27 public checks on the three native
+platforms, including save import/export in Unicode paths and rejection of damaged
+files without losing existing progress. Local original/RNX checks restore campaign,
+score, lives, upgrades, parked vehicle and RNG, then match 160 resumed ticks.
+The downloaded CI browser HTML also passes automatic checkpoint persistence,
+main-menu Continue, portable save exchange and explicit resume after focus loss.
