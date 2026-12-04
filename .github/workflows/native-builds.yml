@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       create_draft:
-        description: Prepare an unpublished preview release
+        description: Prepare an unpublished release draft
         type: boolean
         default: false
       tag:
-        description: Preview release tag
+        description: Release tag
         type: string
-        default: v0.3.0
+        default: v1.0.0
 permissions:
   contents: read
 concurrency:
@@ -179,7 +179,7 @@ jobs:
         with:
           name: SHA256SUMS
           path: artifacts/SHA256SUMS
-      - name: Prepare unpublished preview
+      - name: Prepare unpublished release
         if: github.event_name == 'workflow_dispatch' && inputs.create_draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -193,10 +193,12 @@ jobs:
           version = re.search(r"project\(\s*\S+\s+VERSION\s+([0-9.]+)", pathlib.Path("CMakeLists.txt").read_text()).group(1)
           assert tag == "v" + version or tag.startswith("v" + version + "-")
           PY
+          prerelease=false
+          if [[ "$RELEASE_TAG" == *-* ]]; then prerelease=true; fi
           if gh release view "$RELEASE_TAG" --json isDraft > "$RUNNER_TEMP/release-state.json" 2>/dev/null; then
             python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["isDraft"], "Refusing to change a published release"' "$RUNNER_TEMP/release-state.json"
           else
-            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --prerelease --title "Pinkie Reborn $RELEASE_TAG — preview" --notes-file packaging/release-notes.md
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --prerelease="$prerelease" --title "Pinkie Reborn $RELEASE_TAG" --notes-file packaging/release-notes.md
           fi
-          gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Pinkie Reborn $RELEASE_TAG — preview" --notes-file packaging/release-notes.md
+          gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA" --prerelease="$prerelease" --title "Pinkie Reborn $RELEASE_TAG" --notes-file packaging/release-notes.md
           gh release upload "$RELEASE_TAG" artifacts/Pinkie-Reborn-* artifacts/Pinkie-Reborn.html artifacts/SHA256SUMS --clobber

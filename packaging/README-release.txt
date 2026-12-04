@@ -1,4 +1,4 @@
-Pinkie Reborn — native preview
+Pinkie Reborn 1.0
 
 Linux: open AppRun, or run the AppImage.
 Windows: open Pinkie-Reborn.cmd or use the setup program.
@@ -9,3 +9,6 @@ Tested original, crack and trainer editions are supported, including RNX.
 
 Use the in-game options for picture, sound, keyboard and controller settings.
 Your imported game data is saved separately from the application.
+
+Three adventure slots, automatic checkpoints and previous-save backups are
+available under Spielstaende. Export saves to keep an independent backup.

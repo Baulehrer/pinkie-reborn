@@ -11,7 +11,7 @@ The prepared GitHub Actions workflow is
 - `Pinkie-Reborn.html`
 - `SHA256SUMS`
 
-The standalone [browser preview](BROWSER.md) uses WebAssembly, local ADF import
+The standalone [browser version](BROWSER.md) uses WebAssembly, local ADF import
 and browser persistence. The workflow includes it in `SHA256SUMS`.
 
 ## Build and package rules
@@ -40,8 +40,8 @@ data is stored separately and is preserved.
 ## Unpublished draft
 
 Push/PR runs build artifacts only. A manual workflow run with `create_draft=true`
-can prepare an **unpublished prerelease draft**. The tag must match the CMake
-version. An existing published release is refused; the workflow never publishes
+can prepare an **unpublished release draft**. The tag must match the CMake
+version; tags with a suffix are marked as prereleases. An existing published release is refused; the workflow never publishes
 a release. The draft step waits for both Linux architectures, Windows and the browser to pass.
 
 ## Verification status

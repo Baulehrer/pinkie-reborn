@@ -1,4 +1,4 @@
-# Browser preview
+# Browser version
 
 Open `Pinkie-Reborn.html` in a recent desktop browser. Choose your three Pinkie
 ADF disks, import them, and click **Play**. Disk order and filenames do not matter.
@@ -18,7 +18,7 @@ Keyboard and gamepads use the same native input code. Click the game to focus it
 F1 opens options. The page's Fullscreen button uses the browser's fullscreen
 request. Sound requires interaction. On-screen touch controls are not included.
 Browser graphics use SDL's renderer and texture-based screen effects; the native
-OpenGL 3.3 shader backend is not enabled in this preview.
+OpenGL 3.3 shader backend is not enabled in the browser build.
 
 The HTML contains the runtime, font, and license notices. It needs no companion
 JavaScript, WebAssembly, or game-data download. Direct `file://` startup is tested

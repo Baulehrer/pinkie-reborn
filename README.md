@@ -1,4 +1,4 @@
-# Pinkie Reborn
+# Pinkie Reborn 1.0
 
 A native port of the 1994 Amiga platform game **Pinkie**, with its colourful worlds, original artwork and music.
 
@@ -18,9 +18,13 @@ The disk reader recognises disk order automatically and has been checked against
 
 ## Releases
 
-Downloadable builds are being prepared for Linux, Windows and the browser. The
-[browser preview](docs/BROWSER.md) is a single HTML file: import your disks, then
-play; your data stays on your device. This repository is currently a development version; a finished release is not available yet.
+Builds for Linux, Windows and the browser are produced by
+[GitHub Actions](https://github.com/Baulehrer/pinkie-reborn/actions/workflows/native-builds.yml).
+Packaged releases appear on the [Releases page](https://github.com/Baulehrer/pinkie-reborn/releases).
+
+Linux offers an AppImage and portable archives; Windows offers a portable ZIP
+and installer. The [browser version](docs/BROWSER.md) is a single HTML file:
+import your disks, then play. Your game data stays on your device.
 
 Optional [16:9 widescreen](docs/WIDESCREEN.md) shows more of normal levels while
 keeping the original simulation. All five boss arenas are included; special screens retain their original format.
