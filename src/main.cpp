@@ -40,6 +40,7 @@
 #include "game_viewport.hpp"
 #include "focus_pause.hpp"
 #include "save_dialog.hpp"
+#include "save_slots.hpp"
 #include "screen_texture.hpp"
 #include "flow.hpp"
 #include "map_screen.hpp"
@@ -188,11 +189,12 @@ int main(int argc, char** argv) {
 
     if(!export_save.empty() || !import_save.empty()){
         if(!export_save.empty() && !import_save.empty()){std::fprintf(stderr,"Choose import or export\n");return 2;}
-        const auto local=pinkie::import::user_data_root()/"progress.pinkiesave";
+        pinkie::SaveSlots slots(pinkie::import::user_data_root());
+        const auto local=slots.path();
         pinkie::SaveProgress progress;std::string message;
         const auto source=import_save.empty()?local:pinkie::utf8_path(import_save);
         const auto destination=export_save.empty()?local:pinkie::utf8_path(export_save);
-        if(!pinkie::read_progress(source,progress,message) || !pinkie::write_progress(destination,progress,message)){std::fprintf(stderr,"Save: %s\n",message.c_str());return 1;}
+        if(!pinkie::read_progress(source,progress,message) || !(export_save.empty()?slots.store(progress,message):pinkie::write_progress(destination,progress,message))){std::fprintf(stderr,"Save: %s\n",message.c_str());return 1;}
         std::puts("Spielstand uebertragen");return 0;
     }
     if(start_on_presentation && (start_on_title || start_on_map || linear_campaign || level_requested)){std::fprintf(stderr,"--presentation cannot be combined with --title, --level, --level-map or --linear-campaign\n");return 2;}
@@ -405,9 +407,17 @@ int main(int argc, char** argv) {
     pinkie::SharpScaler sharp_scaler;
     bool effect_error_reported=false;
     bool modern_title_shown=false;
-    const auto progress_path=pinkie::import::user_data_root()/"progress.pinkiesave";
+    pinkie::SaveSlots slots(pinkie::import::user_data_root());
+    auto progress_path=slots.path();
     pinkie::SaveProgress saved_progress;std::string progress_error;
-    options.can_continue=pinkie::read_progress(progress_path,saved_progress,progress_error);
+    auto refresh_slots=[&](){
+        options.save_slot=slots.selected();progress_path=slots.path();
+        options.can_continue=pinkie::read_progress(progress_path,saved_progress,progress_error);
+        pinkie::SaveProgress preview;
+        options.can_restore_backup=pinkie::read_progress(slots.backup_path(),preview,progress_error);
+        for(int i=0;i<pinkie::SaveSlots::count;++i)options.slot_previews[i]=pinkie::read_progress(slots.path(i),preview,progress_error)?pinkie::progress_preview(preview):"Leer / kein gueltiger Spielstand";
+    };
+    refresh_slots();
     uint64_t last_saved_entry=0;std::optional<pinkie::SaveProgress> last_written_progress;
 #ifndef __EMSCRIPTEN__
     pinkie::SaveDialog save_dialog;
@@ -462,15 +472,29 @@ int main(int argc, char** argv) {
             pinkie::SaveProgress progress;
             const auto source=transfer->importing?transfer->path:progress_path;
             const auto destination=transfer->importing?progress_path:transfer->path;
-            const bool success=pinkie::read_progress(source,progress,progress_error) && pinkie::write_progress(destination,progress,progress_error);
-            if(success && transfer->importing)options.can_continue=true;
+            const bool success=pinkie::read_progress(source,progress,progress_error) && (transfer->importing?slots.store(progress,progress_error):pinkie::write_progress(destination,progress,progress_error));
+            if(success && transfer->importing){refresh_slots();last_written_progress.reset();}
             options.open_root(true);options.notify(success?"Spielstand uebertragen":"Spielstand-Uebertragung fehlgeschlagen");
         }
 #endif
         if(options.quit)break;
         if(options.request!=pinkie::OptionsMenu::Request::None){
             const auto request=options.request;options.request=pinkie::OptionsMenu::Request::None;
-            if(request==pinkie::OptionsMenu::Request::ContinueSave){
+            if(request==pinkie::OptionsMenu::Request::SelectSlot){
+                const bool changed=slots.select(options.save_slot,progress_error);refresh_slots();last_written_progress.reset();
+                if(!changed)options.notify("Spielplatz konnte nicht gewaehlt werden");
+#ifdef __EMSCRIPTEN__
+                else EM_ASM({if(Module.pinkieSave)Module.pinkieSave();});
+#endif
+            }
+            else if(request==pinkie::OptionsMenu::Request::RestoreBackup){
+                const bool restored=slots.restore_backup(progress_error);refresh_slots();last_written_progress.reset();
+                options.notify(restored?"Vorheriger Spielstand wiederhergestellt":"Sicherung konnte nicht geladen werden");
+#ifdef __EMSCRIPTEN__
+                if(restored)EM_ASM({if(Module.pinkieSave)Module.pinkieSave();});
+#endif
+            }
+            else if(request==pinkie::OptionsMenu::Request::ContinueSave){
                 if(!pinkie::read_progress(progress_path,saved_progress,progress_error) || !game.restore_progress(saved_progress)){options.open_root(true);options.notify("Spielstand kann nicht geladen werden");}
             }
             else if(request==pinkie::OptionsMenu::Request::NewGame)game.start_from_menu();
@@ -493,8 +517,8 @@ int main(int argc, char** argv) {
         if(!headless && !game.demo_active && game.state!=pinkie::GameState::Title && (safe_map || safe_entry)){
             const auto checkpoint=safe_map?game.map_progress():game.entry_progress;
             if(!last_written_progress || !pinkie::same_progress_checkpoint(*last_written_progress,checkpoint)){
-                if(pinkie::write_progress(progress_path,checkpoint,progress_error)){
-                    last_written_progress=checkpoint;options.can_continue=true;
+                if(slots.store(checkpoint,progress_error)){
+                    last_written_progress=checkpoint;refresh_slots();
 #ifdef __EMSCRIPTEN__
                     EM_ASM({if(Module.pinkieSave)Module.pinkieSave();});
 #endif
@@ -703,7 +727,7 @@ int main(int argc, char** argv) {
             else if(game.password_notice)game.title.draw_notice(*game.base_assets->title_artwork(),game.campaign.completed_sections,pixels);
             else if(game.state==pinkie::GameState::Title)game.title.draw(*game.base_assets->title_artwork(),pixels);
             else if(game.ending.active && game.ending_message>=0)pinkie::draw_ending_message(game,pixels);
-            else if(game.map_open)pinkie::draw_map_screen(game,pixels);
+            else if(game.map_open)pinkie::draw_map_screen(game,pixels,settings.collection_overview);
             else pinkie::convert_display(frame_buffer, game.display, pixels);
             SDL_SetTextureScaleMode(texture,settings.scaling==2?SDL_SCALEMODE_LINEAR:SDL_SCALEMODE_NEAREST);
             SDL_UpdateTexture(texture, nullptr, pixels.data(),
@@ -721,6 +745,7 @@ int main(int argc, char** argv) {
             if(!screen_effects.draw(renderer,destination,settings.screen_effect,settings.effect_strength) && !effect_error_reported){std::fprintf(stderr,"display effect unavailable: %s\n",SDL_GetError());effect_error_reported=true;}
             options.selected_controller_id=input.selected_controller_id();
             options.effect_backend=screen_effects.backend();
+            options.update_control_help(game,settings);
             options.draw(renderer,settings);
             SDL_RenderPresent(renderer);
             if(music && requested_audio_device!=settings.audio_device){
@@ -779,7 +804,7 @@ int main(int argc, char** argv) {
         else if(game.password_notice)game.title.draw_notice(*game.base_assets->title_artwork(),game.campaign.completed_sections,pixels);
         else if(game.state==pinkie::GameState::Title)game.title.draw(*game.base_assets->title_artwork(),pixels);
         else if(game.ending.active && game.ending_message>=0)pinkie::draw_ending_message(game,pixels);
-        else if(game.map_open)pinkie::draw_map_screen(game,pixels);
+        else if(game.map_open)pinkie::draw_map_screen(game,pixels,settings.collection_overview);
         else pinkie::convert_display(frame_buffer, game.display, pixels);
         std::ofstream out(screenshot_output.path(), std::ios::binary);
         out << "P6\n" << frame_buffer.width() << ' ' << pinkie::kScreenH << "\n255\n";

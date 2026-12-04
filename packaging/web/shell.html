@@ -34,6 +34,7 @@
     <div class="actions">
       <button id="import" disabled>Import disks</button>
       <button id="play" disabled>Play</button>
+      <label>Adventure <select id="save-slot" disabled><option value="0">Slot 1</option><option value="1">Slot 2</option><option value="2">Slot 3</option></select></label>
       <button id="export-progress" class="secondary" disabled>Export save</button>
       <label>Import save <input id="import-progress" type="file" accept=".pinkiesave" disabled></label>
     </div>
@@ -59,14 +60,17 @@
 </main>
 <script>
   'use strict';
-  const ui = Object.fromEntries(['setup','disks','import','play','status','canvas','fullscreen','save','restart','export-progress','import-progress']
+  const ui = Object.fromEntries(['setup','disks','import','play','status','canvas','fullscreen','save','restart','export-progress','save-slot', 'import-progress']
     .map(id => [id, document.getElementById(id)]));
   let initialized = false, started = false, busy = false, storageAvailable = false;
   let syncing = null, dirty = false;
   function status(message) { ui.status.textContent = message; }
+  function progressPath(){return Module.ccall('pinkie_web_save_path','string',[],[]);}
   function controls() {
+    ui['save-slot'].disabled = !initialized || busy || started;
+    if(initialized)ui['save-slot'].value=String(Module.ccall('pinkie_web_save_slot','number',['number'],[-1]));
     ui['import-progress'].disabled = !initialized || busy || started;
-    ui['export-progress'].disabled = !initialized || busy || started || !Module.FS.analyzePath('/persist/data/pinkie/progress.pinkiesave').exists;
+    ui['export-progress'].disabled = !initialized || busy || started || !Module.FS.analyzePath(progressPath()).exists;
     ui.disks.disabled = !initialized || busy || started;
     ui.import.disabled = !initialized || busy || started || ui.disks.files.length !== 3;
     ui.play.disabled = !initialized || busy || started || !Module.ccall('pinkie_web_ready', 'number', [], []);
@@ -110,10 +114,16 @@
       controls();
     }
   };
+  ui['save-slot'].addEventListener('change',async()=>{
+    if(!initialized || busy || started)return;
+    const slot=Number(ui['save-slot'].value);busy=true;controls();
+    try{if(Module.ccall('pinkie_web_save_slot','number',['number'],[slot])<0)throw new Error('Cannot select slot');await save();if(storageAvailable)status('Adventure slot '+(slot+1)+' selected.');}
+    catch(error){status(error.message);}finally{busy=false;controls();}
+  });
   ui['export-progress'].addEventListener('click', () => {
-    const bytes=Module.FS.readFile('/persist/data/pinkie/progress.pinkiesave');
+    const bytes=Module.FS.readFile(progressPath());
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
-    const link=document.createElement('a');link.href=url;link.download='Pinkie.pinkiesave';link.click();
+    const link=document.createElement('a');link.href=url;link.download='Pinkie-Slot-'+(Number(ui['save-slot'].value)+1)+'.pinkiesave';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   ui['import-progress'].addEventListener('change', async () => {

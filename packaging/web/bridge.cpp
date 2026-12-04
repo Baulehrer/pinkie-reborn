@@ -1,5 +1,5 @@
 #include "assets.hpp"
-#include "save_progress.hpp"
+#include "save_slots.hpp"
 #include "import/user_imports.hpp"
 #include "import_wizard.hpp"
 #include <emscripten.h>
@@ -9,10 +9,19 @@ std::string import_error;
 }
 
 extern "C" {
+EMSCRIPTEN_KEEPALIVE int pinkie_web_save_slot(int slot){
+    pinkie::SaveSlots slots(pinkie::import::user_data_root());
+    if(slot>=0 && !slots.select(slot,import_error))return -1;
+    return slots.selected();
+}
+EMSCRIPTEN_KEEPALIVE const char* pinkie_web_save_path(){
+    static std::string path;path=pinkie::SaveSlots(pinkie::import::user_data_root()).path().string();return path.c_str();
+}
+
 EMSCRIPTEN_KEEPALIVE const char* pinkie_web_import_save(){
     pinkie::SaveProgress progress;
     if(pinkie::read_progress("/incoming/progress.pinkiesave",progress,import_error) &&
-       pinkie::write_progress(pinkie::import::user_data_root()/"progress.pinkiesave",progress,import_error))return "";
+       pinkie::SaveSlots(pinkie::import::user_data_root()).store(progress,import_error))return "";
     return import_error.c_str();
 }
 EMSCRIPTEN_KEEPALIVE int pinkie_web_ready() {

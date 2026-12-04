@@ -6,10 +6,11 @@
 #include "menu_font.hpp"
 #include "display_change.hpp"
 #include "controller_selection.hpp"
+#include "control_help.hpp"
 namespace pinkie {
 class OptionsMenu {
 public:
-    enum class Request {ContinueSave,None,NewGame,Password,Demo,GiveUp,Title};
+    enum class Request {ContinueSave,SelectSlot,RestoreBackup,None,NewGame,Password,Demo,GiveUp,Title};
     Request request=Request::None;
     bool request_sound_test=false,can_give_up=true;
     void notify(const std::string& message){status_=message;}
@@ -20,12 +21,21 @@ public:
         if(event.type==SDL_EVENT_GAMEPAD_REMOVED && event.gdevice.which==hint_gamepad_)hint_gamepad_=0;
     }
 
-    bool can_continue=false;
-    bool main_menu_open()const{return active && root_page_ && main_context_;}
+    bool can_continue=false,can_restore_backup=false;
+    int save_slot=0;
+    std::array<std::string,3> slot_previews={"Leer","Leer","Leer"};
+    std::string control_context="Zu Fuss";
+    std::array<std::string,6> control_help{};
+    bool main_menu_open()const{return active && main_context_ && (root_page_ || slots_page_);}
+    void update_control_help(const Game& game,const Settings& settings){
+        const auto id=using_gamepad_ && hint_gamepad_?hint_gamepad_:selected_controller_id;
+        const auto help=pinkie::control_help(game,settings,using_gamepad_,id?SDL_GetGamepadTypeForID(id):SDL_GAMEPAD_TYPE_STANDARD);
+        control_context=help.context;control_help=help.lines;
+    }
     bool display_pending()const{return display_change_.pending();}
     void tick(SDL_Window* window){if(display_change_.expire(window))status_="Anzeige automatisch zurueckgesetzt";}
     void set_context(bool main){main_context_=main;}
-    void open_root(bool main){select_page(Page::Image);controller_page_=false;display_page_=false;main_context_=main;root_page_=true;active=true;selection_=0;confirmation_=-1;status_.clear();}
+    void open_root(bool main){select_page(Page::Image);controller_page_=false;display_page_=false;slots_page_=help_page_=false;main_context_=main;root_page_=true;active=true;selection_=0;confirmation_=-1;status_.clear();}
     void reset_graphics(){font_.reset();}
     SDL_JoystickID selected_controller_id=0;
     std::string audio_output="Keine aktive Wiedergabe";
@@ -95,7 +105,7 @@ public:
             if(!active){open_root(main_context_);}
             else if(!root_page_){close_options();}
             else if(!main_context_)close_options();
-            else{selection_=4;confirmation_=4;}
+            else{selection_=row_count()-1;confirmation_=4;}
             confirm_quit_=false;return true;
         }
         if(!active && e.type==SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button==SDL_GAMEPAD_BUTTON_START ){open_root(main_context_);return true;}
@@ -138,7 +148,8 @@ public:
         SDL_FRect panel{x,y,520,340};SDL_SetRenderDrawColor(renderer,30,23,48,root_page_?185:250);SDL_RenderFillRect(renderer,&panel);
         if(root_page_ && main_context_){SDL_FRect footer{x,y+260,520,80};SDL_SetRenderDrawColor(renderer,30,23,48,255);SDL_RenderFillRect(renderer,&footer);}
         SDL_Rect content_clip{int(x+12),int(y+8),496,324};SDL_SetRenderClipRect(renderer,&content_clip);
-        SDL_SetRenderDrawColor(renderer,255,157,201,255);draw_text(renderer,x+20,y+20,controller_page_?"PINKIE / CONTROLLER":display_page_?"PINKIE / ANZEIGE":root_page_?(main_context_?"PINKIE REBORN":"PINKIE / PAUSE"):effects_page_?"PINKIE / BILDEFFEKTE":pad_page_?"PINKIE / GAMEPAD":binding_page_?"PINKIE / TASTATUR":audio_page_?(profile_page_?"PINKIE / KLANG":"PINKIE / TON"):"PINKIE / BILD");
+        SDL_SetRenderDrawColor(renderer,255,157,201,255);draw_text(renderer,x+20,y+20,slots_page_?"PINKIE / SPIELSTAENDE":help_page_?"PINKIE / STEUERUNG":controller_page_?"PINKIE / CONTROLLER":display_page_?"PINKIE / ANZEIGE":root_page_?(main_context_?("PINKIE REBORN / PLATZ "+std::to_string(save_slot+1)):"PINKIE / PAUSE"):effects_page_?"PINKIE / BILDEFFEKTE":pad_page_?"PINKIE / GAMEPAD":binding_page_?"PINKIE / TASTATUR":audio_page_?(profile_page_?"PINKIE / KLANG":"PINKIE / TON"):"PINKIE / BILD");
+        if(slots_page_ || (root_page_ && main_context_))draw_text(renderer,x+20,y+42,slot_previews[save_slot]);
         if(audio_page_ && profile_page_)draw_text(renderer,x+20,y+42,"Ausgabe: "+audio_output);
         std::array<std::string,8> rows={"Zurueck zum Spiel",settings.fullscreen?"Fenster: Vollbild":"Fenster: Fenster",std::string("Bildformat: ")+std::array<const char*,3>{"Original 5:4","PAL 4:3","16:9 Seitenrahmen"}[settings.aspect],std::string("Skalierung: ")+std::array<const char*,3>{"Ganzzahlige Pixel","Scharfe Zwischenskalierung","Weich / bilinear"}[settings.scaling],settings.vsync?"VSync: Ein":"VSync: Aus","Bildwerte zuruecksetzen","Speichern und zurueck",settings.widescreen_levels?"Widescreen-Level: 16:9":"Widescreen-Level: Aus"};
         if(audio_page_)rows={"Zurueck zum Spiel","Gesamt: "+std::to_string(settings.master_volume)+"%","Musik: "+std::to_string(settings.music_volume)+"%","Effekte: "+std::to_string(settings.effect_volume)+"%",settings.muted?"Stumm: Ein":"Stumm: Aus","Ton zuruecksetzen","Speichern und zurueck","Klangprofile und Stereobreite"};
@@ -154,10 +165,13 @@ public:
         }
         if(effects_page_)rows={"Zurueck",std::string("Bildeffekt: ")+std::array<const char*,3>{"Aus","Dezente Scanlines","CRT / Scanlines und Vignette"}[settings.screen_effect],"Intensitaet: "+std::to_string(settings.effect_strength)+"%",std::string("Backend: ")+effect_backend,"Menues werden nicht gefiltert","Bildeffekte zuruecksetzen","Speichern und zurueck","Bildoptionen"};
         if(root_page_){
-            if(main_context_)rows={"Neues Spiel","Passwort eingeben","Original-Demo","Optionen",confirmation_==4?"Beenden? Erneut bestaetigen":"Beenden",can_continue?"Spielstand fortsetzen":"","",""};
-            if(main_context_ && can_continue)rows={"Spielstand fortsetzen","Neues Spiel","Passwort eingeben","Original-Demo","Optionen",confirmation_==4?"Beenden? Erneut bestaetigen":"Beenden","",""};
-            else if(!main_context_)rows={"Fortsetzen","Optionen",!can_give_up?"Aufgeben: kein aktiver Versuch":confirmation_==2?"Versuch aufgeben? Bestaetigen":"Versuch aufgeben",confirmation_==3?"Zum Hauptmenue? Bestaetigen":"Zum Hauptmenue",confirmation_==4?"Beenden? Erneut bestaetigen":"Beenden","","",""};
+            if(main_context_){
+                rows={"Neues Spiel","Passwort eingeben","Original-Demo","Optionen","Spielstaende",confirmation_==4?"Beenden? Erneut bestaetigen":"Beenden","",""};
+                if(can_continue)rows={"Spielstand fortsetzen","Neues Spiel","Passwort eingeben","Original-Demo","Optionen","Spielstaende",confirmation_==4?"Beenden? Erneut bestaetigen":"Beenden",""};
+            }else rows={"Fortsetzen","Optionen",!can_give_up?"Aufgeben: kein aktiver Versuch":confirmation_==2?"Versuch aufgeben? Bestaetigen":"Versuch aufgeben",confirmation_==3?"Zum Hauptmenue? Bestaetigen":"Zum Hauptmenue",confirmation_==4?"Beenden? Erneut bestaetigen":"Beenden",settings.collection_overview?"Eieruebersicht auf Karte: Ein":"Eieruebersicht auf Karte: Aus","Steuerungshilfe",""};
         }
+        if(slots_page_)rows={"Zurueck",std::string(save_slot==0?"> ":"  ")+"Platz 1: "+slot_previews[0],std::string(save_slot==1?"> ":"  ")+"Platz 2: "+slot_previews[1],std::string(save_slot==2?"> ":"  ")+"Platz 3: "+slot_previews[2],can_restore_backup?(confirmation_==7?"Sicherung laden? Erneut bestaetigen":"Vorherigen Spielstand wiederherstellen"):"Keine vorherige Sicherung",can_continue?"Ausgewaehlten Spielstand fortsetzen":"Ausgewaehlter Platz ist leer","Neues Spiel auf ausgewaehltem Platz","Export/Import nutzt den ausgewaehlten Platz"};
+        if(help_page_){rows[0]="Zurueck";rows[1]=control_context;for(size_t i=0;i<control_help.size();++i)rows[i+2]=control_help[i];}
         if(display_page_){
             int count=0;auto* ids=SDL_GetDisplays(&count);const char* name=settings.monitor>=0&&settings.monitor<count?SDL_GetDisplayName(ids[settings.monitor]):"Aktueller Monitor";
             rows={"Zurueck","Monitor: "+std::string(name?name:"Nicht verfuegbar"),"Fenster: "+std::to_string(settings.width)+" x "+std::to_string(settings.height),settings.fullscreen?"Vollbild: Ein":"Vollbild: Aus","15 Sekunden sichere Ruecknahme","Standardfenster 640 x 512","Speichern und zurueck","Bildoptionen"};SDL_free(ids);
@@ -181,7 +195,7 @@ public:
 #else
         const char* transfer_help="F7: Spielstand exportieren | F8: Importieren";
 #endif
-        const std::string help=root_page_ && main_context_?transfer_help:using_gamepad_?button_name(SDL_GAMEPAD_BUTTON_SOUTH)+": Waehlen | "+button_name(SDL_GAMEPAD_BUTTON_EAST)+": Zurueck | "+button_name(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)+": Seiten | "+button_name(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)+": Bild/Ton":"Tab: Bild/Ton | F2: Tasten | F3: Pad | F4-F6: Anzeige/Pads";
+        const std::string help=(root_page_ && main_context_) || slots_page_?transfer_help:using_gamepad_?button_name(SDL_GAMEPAD_BUTTON_SOUTH)+": Waehlen | "+button_name(SDL_GAMEPAD_BUTTON_EAST)+": Zurueck | "+button_name(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)+": Seiten | "+button_name(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)+": Bild/Ton":"Tab: Bild/Ton | F2: Tasten | F3: Pad | F4-F6: Anzeige/Pads";
         SDL_SetRenderDrawColor(renderer,187,172,200,255);draw_text(renderer,x+20,y+310,status_.empty()?help:status_);
         SDL_SetRenderClipRect(renderer,nullptr);
         SDL_SetRenderScale(renderer,1,1);SDL_SetRenderDrawBlendMode(renderer,SDL_BLENDMODE_NONE);
@@ -189,7 +203,7 @@ public:
 private:
     enum class Page {Image,Audio,Keys,Pad,Effects,Display,Controller};
     void select_page(Page page){
-        active=true;root_page_=false;audio_page_=page==Page::Audio;binding_page_=page==Page::Keys;
+        active=true;root_page_=false;slots_page_=help_page_=false;audio_page_=page==Page::Audio;binding_page_=page==Page::Keys;
         pad_page_=page==Page::Pad;effects_page_=page==Page::Effects;display_page_=page==Page::Display;
         controller_page_=page==Page::Controller;profile_page_=false;selection_=0;status_.clear();
     }
@@ -199,8 +213,8 @@ private:
         return controller_button_name(id?SDL_GetGamepadTypeForID(id):SDL_GAMEPAD_TYPE_STANDARD,button);
     }
     DisplayChange display_change_;bool display_page_=false,controller_page_=false;
-    bool main_context_=false,root_page_=false;int confirmation_=-1;
-    int row_count() const{return root_page_?(main_context_ && can_continue?6:5):8;}
+    bool main_context_=false,root_page_=false,slots_page_=false,help_page_=false;int confirmation_=-1;
+    int row_count() const{return root_page_?(main_context_?(can_continue?7:6):7):8;}
     void close_options(){select_page(Page::Image);controller_page_=false;display_page_=false;root_page_=true;selection_=0;confirmation_=-1;}
     MenuFont font_;
     void draw_text(SDL_Renderer* renderer,float x,float y,const std::string& text){if(!font_.draw(renderer,x,y,text))SDL_RenderDebugText(renderer,x,y,text.c_str());}
@@ -234,8 +248,21 @@ private:
             return;
         }
 
+        if(help_page_){if(selection_==0)close_options();return;}
+        if(slots_page_){
+            if(selection_==0){close_options();return;}
+            if(selection_>=1 && selection_<=3){save_slot=selection_-1;confirmation_=-1;status_.clear();request=Request::SelectSlot;return;}
+            if(selection_==4 && can_restore_backup){if(confirmation_!=7){confirmation_=7;return;}request=Request::RestoreBackup;confirmation_=-1;return;}
+            if(selection_==5 && can_continue){active=false;request=Request::ContinueSave;return;}
+            if(selection_==6){if(can_continue && confirmation_!=0){confirmation_=0;status_="Platz ersetzen? Erneut bestaetigen";return;}active=false;request=Request::NewGame;return;}
+            return;
+        }
         if(root_page_){
-            const int option=main_context_ && can_continue?(selection_==0?5:selection_-1):selection_;
+            int option=main_context_ && can_continue?(selection_==0?5:selection_-1):selection_;
+            if(main_context_ && option==4){root_page_=false;slots_page_=true;selection_=save_slot+1;confirmation_=-1;status_.clear();return;}
+            if(main_context_ && option==5 && !(can_continue && selection_==0))option=4;
+            if(!main_context_ && option==5){s.collection_overview=!s.collection_overview;if(!s.save())status_="Einstellung konnte nicht gespeichert werden";return;}
+            if(!main_context_ && option==6){root_page_=false;help_page_=true;selection_=0;return;}
             if(!main_context_ && option==2 && !can_give_up){status_="Aufgeben ist nur in einem aktiven Level moeglich";confirmation_=-1;return;}
             if((main_context_ && option==4) || (!main_context_ && option>=2)){
                 if(confirmation_!=option){confirmation_=option;return;}

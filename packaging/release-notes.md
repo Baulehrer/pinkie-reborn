@@ -33,3 +33,8 @@ Browser startup keeps a visible canvas at fractional display scaling (including 
 Automatic progress checkpoints and main-menu Continue are available. Export/import
 works between desktop and browser. Active gameplay pauses when focus is lost and
 waits for explicit resume. Saves do not include original game files.
+
+Three adventure slots now have progress previews and a previous-checkpoint
+backup. The pause menu adds an optional per-level egg overview on the world map
+and control help using your current keyboard/gamepad bindings. Original gameplay
+and physics are unchanged.

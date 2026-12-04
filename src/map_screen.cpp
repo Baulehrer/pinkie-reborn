@@ -3,6 +3,7 @@
 #include "shop.hpp"
 #include "ui_text.hpp"
 #include "render.hpp"
+#include "save_slots.hpp"
 #include <algorithm>
 namespace pinkie {
 namespace {
@@ -102,7 +103,7 @@ void draw_ending_message(const Game& game,std::vector<uint32_t>& pixels){
     const auto* screen=game.assets->ending_message(game.ending_message);if(!screen)return;
     for(size_t i=0;i<screen->pens.size();++i){const auto c=game.ending_colors[screen->pens[i]];pixels[i]=uint32_t((c>>8)&15)*17<<16 | uint32_t((c>>4)&15)*17<<8 | uint32_t(c&15)*17;}
 }
-void draw_map_screen(const Game& game,std::vector<uint32_t>& pixels){
+void draw_map_base(const Game& game,std::vector<uint32_t>& pixels){
     pixels.assign(320*256,0x10161e);
     if(game.section_select){
         const auto* base=game.base_assets?game.base_assets:game.assets;
@@ -201,5 +202,23 @@ void draw_map_screen(const Game& game,std::vector<uint32_t>& pixels){
     draw_ui_text(pixels,12,220,destination,0xffe0a0);
     draw_ui_text(pixels,12,244,game.map_on_foot?"TAB MODUS  S SHOP RESET UPGRADES":"PFEILE WEG  TAB MODUS  S SHOP");
 
+}
+}
+
+namespace pinkie {
+void draw_map_screen(const Game& game,std::vector<uint32_t>& pixels,bool collection_overview){
+    draw_map_base(game,pixels);
+    if(!collection_overview || game.shop_open || game.password_notice)return;
+    const int section=game.section_select?game.selected_section:game.map_section;
+    if(section<0 || section>=5)return;
+    for(int y=36;y<174;++y)for(int x=210;x<318;++x)pixels[y*320+x]=0x20172e;
+    draw_ui_text(pixels,216,41,"EIER WELT "+std::to_string(section+1),0xff9dc9);
+    for(int level=1;level<=10;++level){
+        const auto name="S"+std::to_string(section+1)+"L"+(level<10?"0":"")+std::to_string(level);
+        const auto route=stage_route(name);const auto mask=game.campaign.remaining(section,route->node);
+        std::string eggs;for(int egg=0;egg<3;++egg)eggs+=mask&(1<<egg)?"-":"O";
+        draw_ui_text(pixels,216,54+(level-1)*11,"L"+(level<10?std::string("0"):std::string{})+std::to_string(level)+"  "+eggs,0xeee7f5);
+    }
+    draw_ui_text(pixels,216,165,std::to_string(rescued_eggs(game.campaign,section))+"/30  O:GERETTET",0xffdda0);
 }
 }

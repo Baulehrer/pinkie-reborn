@@ -71,7 +71,18 @@ const { chromium } = require('playwright');
     assert.deepEqual(Buffer.from(await page.evaluate(()=>Array.from(Module.FS.readFile('/persist/data/pinkie/progress.pinkiesave')))),saveFixture);
     await page.reload();await page.waitForFunction(()=>!document.querySelector('#disks').disabled);
     assert.equal(await page.locator('#export-progress').isDisabled(),false);
-    console.log('PASS: portable progress import/export, reload and damaged-import preservation');
+    await page.locator('#save-slot').selectOption('1');
+    await page.waitForFunction(()=>!document.querySelector('#save-slot').disabled);
+    assert.equal(await page.locator('#export-progress').isDisabled(),true);
+    await page.locator('#import-progress').setInputFiles({name:'slot2.pinkiesave',mimeType:'application/octet-stream',buffer:saveFixture});
+    await page.waitForFunction(()=>!document.querySelector('#export-progress').disabled);
+    await page.reload();await page.waitForFunction(()=>!document.querySelector('#save-slot').disabled);
+    assert.equal(await page.locator('#save-slot').inputValue(),'1');
+    assert.deepEqual(Buffer.from(await page.evaluate(()=>Array.from(Module.FS.readFile('/persist/data/pinkie/progress-2.pinkiesave')))),saveFixture);
+    await page.locator('#save-slot').selectOption('0');
+    await page.waitForFunction(()=>!document.querySelector('#save-slot').disabled);
+    assert.deepEqual(Buffer.from(await page.evaluate(()=>Array.from(Module.FS.readFile('/persist/data/pinkie/progress.pinkiesave')))),saveFixture);
+    console.log('PASS: independent adventure slots, selection persistence and portable save exchange');
 
 
     if (process.env.PINKIE_WEB_ADFS) {

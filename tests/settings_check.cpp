@@ -23,7 +23,7 @@ int main(){
     ok &= loaded.width==1920&&loaded.height==1080&&loaded.fullscreen&&loaded.monitor==1&&loaded.alternate_music&&loaded.sound_profile==2&&loaded.stereo_width==50&&loaded.master_volume==35&&loaded.music_volume==60&&loaded.effect_volume==20&&loaded.muted;
     ok &= loaded.controller_guid==settings.controller_guid&&loaded.controller_ordinal==1;
     ok &= loaded.audio_device==settings.audio_device&&loaded.deadzone==8000&&loaded.invert_y&&loaded.screen_effect==2&&loaded.effect_strength==75&&loaded.aspect==2&&loaded.scaling==2&&!loaded.vsync&&loaded.bindings==settings.bindings&&loaded.pad_bindings==settings.pad_bindings;
-    settings.widescreen_levels=true;settings.width=1280;ok &= settings.save();pinkie::Settings updated;updated.load();ok &= updated.width==1280&&updated.widescreen_levels;
+    settings.collection_overview=true;settings.widescreen_levels=true;settings.width=1280;ok &= settings.save();pinkie::Settings updated;updated.load();ok &= updated.width==1280&&updated.widescreen_levels&&updated.collection_overview;
     const auto unicode=directory/std::filesystem::path(u8"Grüße");ok &= config(unicode);ok &= settings.save();
     pinkie::Settings international;international.load();ok &= international.width==1280&&pinkie::Settings::path().parent_path().parent_path()==unicode;
     ok &= config(directory);

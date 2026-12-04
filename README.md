@@ -29,9 +29,12 @@ keeping the original simulation. All five boss arenas are included; special scre
 
 ## Save and continue
 
-Progress is saved automatically at safe checkpoints. Choose **Spielstand fortsetzen**
+Three adventure slots keep your progress separate, with automatic checkpoints
+and a previous-save backup. Choose a slot under **Spielstaende** in the main menu. Choose **Spielstand fortsetzen**
 to continue. [Export/import](docs/SAVEGAMES.md) moves saves between desktop and browser.
 Gameplay pauses when the game loses focus; choose **Fortsetzen** to resume.
+The pause menu also offers optional egg tracking on the world map and control
+help showing your current key or gamepad bindings.
 
 ## Controls
 
