@@ -23,6 +23,8 @@ current and previous checkpoint; it does not affect the other slots. Every new
 checkpoint or valid import updates this fallback, so export a file to keep a
 long-term backup.
 
+![Adventure slots](screenshots/save-slots.png)
+
 ## Export and import
 
 On desktop, press **F7** in the main menu to export or **F8** to import. Native
@@ -67,3 +69,7 @@ Choose **Steuerungshilfe** in the pause menu for controls matching the current
 situation: on foot, in a vehicle, in water, on the world map or in the shop.
 It uses your configured bindings and the last-used keyboard or gamepad, including
 controller-specific button names. Unassigned actions are labelled accordingly.
+
+![Optional egg overview](screenshots/egg-overview.png)
+
+![Contextual control help](screenshots/control-help.png)
