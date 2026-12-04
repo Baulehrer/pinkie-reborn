@@ -46,7 +46,7 @@ a release. The draft step waits for both Linux architectures, Windows and the br
 
 ## Verification status
 
-[CI run 47274797418](https://github.com/Baulehrer/pinkie-reborn/actions/runs/47274797418)
+[CI run 47306520917](https://github.com/Baulehrer/pinkie-reborn/actions/runs/47306520917)
 passed on 4 December 2026 for Linux x86_64, native Linux ARM64 and Windows x86_64.
 All 28 public checks passed on each platform. The five native release files and standalone browser HTML were
 built, their packaged command-line startup checks passed, and `SHA256SUMS` was
@@ -128,3 +128,8 @@ and failed backup writes, egg counts and keyboard/gamepad help. Private browser
 checks exercise menu backup restoration, starting Slot 2 without changing Slot 1,
 the optional overview on an original RNX map, and the pause-menu help. Current
 screenshots are linked from [Save and continue](SAVEGAMES.md).
+
+Version 1.0.0 is built from commit `92b5dfc`. The Linux package reports
+`Pinkie Reborn 1.0.0`; installer and executable version metadata use the same
+CMake version. The v1.0.0 release draft contains the five native packages,
+standalone browser HTML and matching `SHA256SUMS`. It remains unpublished.
