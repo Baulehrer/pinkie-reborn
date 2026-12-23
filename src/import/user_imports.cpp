@@ -11,7 +11,12 @@
 #include <sstream>
 #include <stdexcept>
 namespace pinkie::import {
+namespace {
+std::filesystem::path chosen_root;
+}
+void set_user_data_root(std::filesystem::path root) {chosen_root=std::move(root);}
 std::filesystem::path user_data_root() {
+    if(!chosen_root.empty())return chosen_root;
     auto env=[](const char* name) {return pinkie::environment_path(name);};
     if(auto path=env("XDG_DATA_HOME");!path.empty())return path/"pinkie";
 #ifdef _WIN32
@@ -40,28 +45,19 @@ std::filesystem::path new_import_destination(const std::filesystem::path& root) 
     std::ostringstream name;name<<"import-"<<std::setw(20)<<std::setfill('0')<<milliseconds<<'-'<<std::random_device{}();
     return root/"imports"/name.str();
 }
-bool select_adfs(std::vector<std::filesystem::path>& selection,const std::vector<std::filesystem::path>& added,bool replace,std::string& error) {
-    try {
-        auto parsed=replace?std::vector<std::filesystem::path>{}:selection;
-        for(const auto& path:added) {
-            const auto normalized=std::filesystem::canonical(path);
-            if(std::find(parsed.begin(),parsed.end(),normalized)!=parsed.end())continue;
-            if(!std::filesystem::is_regular_file(normalized) || std::filesystem::file_size(normalized)!=901120)
-                throw std::runtime_error("Bitte eine 880-KiB-ADF-Datei auswählen.");
-            if(parsed.size()==3)throw std::runtime_error("Bitte genau drei verschiedene Disketten auswählen.");
-            parsed.push_back(normalized);
-        }
-        selection=std::move(parsed);error.clear();return true;
-    } catch(const std::exception& e) {error=e.what();return false;}
+Bytes read_disk_image(const std::filesystem::path& path) {
+    std::error_code error;
+    if(std::filesystem::file_size(path,error)!=901120 || error)throw std::runtime_error("Not an 880 KiB disk image");
+    std::ifstream in(path,std::ios::binary);Bytes bytes(901120);
+    if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))throw std::runtime_error("The disk image cannot be read");
+    return bytes;
 }
 bool import_adf_paths(const std::vector<std::filesystem::path>& paths,const std::filesystem::path& destination,std::string& error) {
     try {
-        if(paths.size()!=3)throw std::runtime_error("Bitte alle drei Disketten auswählen.");
+        if(paths.size()!=3)throw std::runtime_error("All three disks are needed");
         std::array<Bytes,3> bytes;std::array<AdfInput,3> inputs;
         for(size_t i=0;i<3;++i) {
-            if(std::filesystem::file_size(paths[i])!=901120)throw std::runtime_error("Die ausgewählte ADF-Datei hat eine ungültige Größe.");
-            std::ifstream in(paths[i],std::ios::binary);bytes[i].resize(901120);
-            if(!in.read(reinterpret_cast<char*>(bytes[i].data()),bytes[i].size()))throw std::runtime_error("Die Diskette konnte nicht gelesen werden.");
+            bytes[i]=read_disk_image(paths[i]);
             const auto name=paths[i].filename().u8string();inputs[i]={std::string(name.begin(),name.end()),bytes[i]};
         }
         DiskSet disks;Files resources;

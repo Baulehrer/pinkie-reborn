@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='pinkie-wide-') as tmp:
             subprocess.run(cmd, env=env, check=True, capture_output=True, timeout=30)
             outputs.append(trace.read_bytes())
             header = image.read_bytes().split(b'\n', 3)[:3]
-            expected = b'456 256' if wide and level != 'ENDGAME' else b'320 256'
+            expected = b'400 256' if wide and level != 'ENDGAME' else b'320 256'
             if header != [b'P6', expected, b'255']:
                 raise RuntimeError(f'{level}: unexpected image geometry {header}')
         if outputs[0] != outputs[1]:

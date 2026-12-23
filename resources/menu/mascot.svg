@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="shell" cx="0.36" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#ffd9c8"/><stop offset="0.45" stop-color="#f0937c"/><stop offset="1" stop-color="#a8443c"/>
+    </radialGradient>
+    <clipPath id="egg"><path d="M64 6c25 0 42 38 42 65 0 29-18 51-42 51S22 100 22 71C22 44 39 6 64 6z"/></clipPath>
+  </defs>
+  <path d="M64 6c25 0 42 38 42 65 0 29-18 51-42 51S22 100 22 71C22 44 39 6 64 6z" fill="url(#shell)"/>
+  <g clip-path="url(#egg)" fill="#1c8c88">
+    <circle cx="42" cy="46" r="10"/><circle cx="84" cy="36" r="7.500"/><circle cx="68" cy="68" r="12"/>
+    <circle cx="33" cy="82" r="8"/><circle cx="97" cy="76" r="9.500"/><circle cx="55" cy="105" r="10"/><circle cx="86" cy="105" r="6"/>
+  </g>
+  <path d="M64 6c25 0 42 38 42 65 0 29-18 51-42 51S22 100 22 71C22 44 39 6 64 6z" fill="none" stroke="#3a1414" stroke-width="4"/>
+</svg>

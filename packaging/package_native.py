@@ -19,12 +19,10 @@ def audit(stage):
         parts = {part.lower() for part in path.relative_to(stage).parts}
         if path.suffix.lower() in forbidden or parts & {"assets", "work", "pinkie-corpus"}:
             raise RuntimeError(f"Original/private data in package: {path}")
-    if not (stage / "share/pinkie/fonts/DejaVuSans.ttf").is_file():
-        raise RuntimeError("Bundled menu font is missing")
     if not list(stage.glob("share/doc/*/LICENSE")):
         raise RuntimeError("Own-code license is missing")
-    if not (stage / "share/pinkie/fonts/LICENSE").is_file():
-        raise RuntimeError("Bundled font license is missing")
+    if not list(stage.glob("share/doc/*/licenses/reborn-kit.txt")):
+        raise RuntimeError("Licenses of the menus, font and picture filters are missing")
     if not list(stage.glob("share/doc/*/licenses/RNC-MIT.txt")):
         raise RuntimeError("RNC decoder license notice is missing")
     if not list(stage.glob("share/doc/*/licenses/SDL3-ZLIB.txt")):
@@ -69,13 +67,13 @@ def linux(stage):
     common = Path("/usr/share/common-licenses")
     if common.is_dir():
         shutil.copytree(common, license_dir / "common-licenses", dirs_exist_ok=True)
-    for script, executable in [("AppRun", "pinkie"), ("pinkie-import", "pinkie-import")]:
+    for script, executable in [("AppRun", "pinkie-reborn"), ("pinkie-import", "pinkie-import")]:
         path = stage / script
         path.write_text('#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexport LD_LIBRARY_PATH="$root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"\nexec "$root/bin/' + executable + '" "$@"\n')
         path.chmod(0o755)
-    shutil.copy2(stage / "share/applications/pinkie.desktop", stage / "pinkie.desktop")
-    shutil.copy2(stage / "share/icons/hicolor/scalable/apps/pinkie.svg", stage / "pinkie.svg")
-    shutil.copy2(stage / "pinkie.svg", stage / ".DirIcon")
+    shutil.copy2(stage / "share/applications/pinkie-reborn.desktop", stage / "pinkie-reborn.desktop")
+    shutil.copy2(stage / "share/icons/hicolor/scalable/apps/pinkie-reborn.svg", stage / "pinkie-reborn.svg")
+    shutil.copy2(stage / "pinkie-reborn.svg", stage / ".DirIcon")
     return dependencies
 
 
@@ -103,7 +101,7 @@ def windows(stage, prefix):
     if not licenses.is_dir():
         raise RuntimeError("MSYS2 dependency license directory is missing")
     shutil.copytree(licenses, stage / "share/doc/pinkie-reborn/third-party", dirs_exist_ok=True)
-    (stage / "Pinkie-Reborn.cmd").write_bytes(b'@echo off\r\nstart "" "%~dp0bin\\pinkie.exe" %*\r\n')
+    (stage / "Pinkie-Reborn.cmd").write_bytes(b'@echo off\r\nstart "" "%~dp0bin\\pinkie-reborn.exe" %*\r\n')
     return {name: "bundled" if name in sources else "Windows system" for name in sorted(seen)}
 
 

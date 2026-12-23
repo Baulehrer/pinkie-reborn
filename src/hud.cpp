@@ -58,7 +58,7 @@ void draw_hud(Renderer& renderer,const Hud& hud,int offset) {
         const uint8_t* row=y>=9 && y<25?hud.buffer.data()+(y-9)*160:background+y*160;
         uint8_t pen=0;
         for(unsigned plane=0;plane<4;++plane)pen|=((row[plane*40+x/8]>>(7-x%8))&1)<<plane;
-        renderer.put_pixel(static_cast<int>(x)+kHudX+offset,y+kHudPaletteY,pen);
+        if(static_cast<int>(x)+kHudX>=0)renderer.put_pixel(static_cast<int>(x)+kHudX+offset,y+kHudPaletteY,pen);
     }
 }
 } // namespace pinkie

@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix="pinkie installer ") as directory:
     native_destination = str(destination).replace("/", "\\")
     command = subprocess.list2cmdline([native_setup, "/S"]) + " /D=" + native_destination
     subprocess.run(command, executable=native_setup, check=True, timeout=90)
-    binary = destination / "bin/pinkie.exe"
+    binary = destination / "bin/pinkie-reborn.exe"
     uninstaller = destination / "Uninstall.exe"
     unrelated = destination / "keep-my-file.txt"
     try:
@@ -42,10 +42,10 @@ with tempfile.TemporaryDirectory(prefix="pinkie installer ") as directory:
                     except FileNotFoundError:
                         pass
                 raise AssertionError(json.dumps({"expected": str(destination),
-                    "found_binaries": list(map(str, root.rglob("pinkie.exe"))),
+                    "found_binaries": list(map(str, root.rglob("pinkie-reborn.exe"))),
                     "registered_locations": locations}))
             time.sleep(0.1)
-        assert (destination / "share/pinkie/fonts/DejaVuSans.ttf").is_file()
+        assert (destination / "share/doc/pinkie-reborn/licenses/reborn-kit.txt").is_file()
         unrelated.write_text("preserve unrelated files", encoding="utf-8")
         env = dict(os.environ)
         system = Path(os.environ["SystemRoot"])

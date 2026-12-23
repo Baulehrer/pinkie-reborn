@@ -17,10 +17,10 @@ with tempfile.TemporaryDirectory(prefix="pinkie install ") as directory:
     if config:
         install.extend(["--config", config])
     subprocess.run(install, check=True, timeout=30)
-    binary = prefix / bindir / "pinkie"
+    binary = prefix / bindir / "pinkie-reborn"
     screenshot = root / "frame.ppm"
     env = dict(os.environ, PINKIE_ASSETS=str(root / "missing-pack"))
-    for option, expected in [('--help', b'Usage: pinkie'), ('--version', b'Pinkie Reborn ')]:
+    for option, expected in [('--help', b'Usage: pinkie-reborn'), ('--version', b'Pinkie Reborn ')]:
         result = subprocess.run([str(binary), option], cwd=root, env=env,
                                 capture_output=True, check=True, timeout=15)
         assert expected in result.stdout
@@ -30,11 +30,10 @@ with tempfile.TemporaryDirectory(prefix="pinkie install ") as directory:
     assert os.fsencode(env["PINKIE_ASSETS"]) in failed.stderr
     subprocess.run(command + ["--assets", assets], cwd=root, env=env, check=True, timeout=15)
     assert screenshot.read_bytes().startswith(b"P6\n320 256\n255\n")
-    assert (prefix / 'share/pinkie/fonts/DejaVuSans.ttf').is_file()
-    assert (prefix / 'share/pinkie/fonts/LICENSE').is_file()
-    assert (prefix / 'share/applications/pinkie.desktop').is_file()
-    assert (prefix / 'share/icons/hicolor/scalable/apps/pinkie.svg').is_file()
-    installed_assets = prefix / 'share/pinkie/assets/s1'
+    assert (prefix / 'share/doc/pinkie-reborn/licenses/reborn-kit.txt').is_file()
+    assert (prefix / 'share/applications/pinkie-reborn.desktop').is_file()
+    assert (prefix / 'share/icons/hicolor/scalable/apps/pinkie-reborn.svg').is_file()
+    installed_assets = prefix / 'share/pinkie-reborn/assets/s1'
     shutil.copytree(assets, installed_assets, dirs_exist_ok=True)
     clean_env = dict(os.environ)
     clean_env.pop('PINKIE_ASSETS', None)
@@ -73,9 +72,9 @@ with tempfile.TemporaryDirectory(prefix="pinkie install ") as directory:
                 process.communicate(timeout=5)
     moved = root / 'relocated installation'
     prefix.rename(moved)
-    command[0] = str(moved / bindir / 'pinkie')
+    command[0] = str(moved / bindir / 'pinkie-reborn')
     subprocess.run(command, cwd=root, env=clean_env, check=True, timeout=15)
     user_assets = root / 'user-data/pinkie/assets/s1'
     user_assets.parent.mkdir(parents=True)
-    shutil.move(str(moved / 'share/pinkie/assets/s1'), user_assets)
+    shutil.move(str(moved / 'share/pinkie-reborn/assets/s1'), user_assets)
     subprocess.run(command, cwd=root, env=clean_env, check=True, timeout=15)

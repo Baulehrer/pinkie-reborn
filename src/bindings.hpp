@@ -6,10 +6,9 @@ namespace pinkie {
 enum class Action {Left,Right,Jump,Fire,Confirm,Restart,GiveUp,Shop,Map,Pause,Down,Count};
 constexpr size_t action_count=static_cast<size_t>(Action::Count);
 using PadBindings=std::array<std::array<int,2>,action_count>;
-inline PadBindings default_pad_bindings(){return {{{SDL_GAMEPAD_BUTTON_DPAD_LEFT,-1},{SDL_GAMEPAD_BUTTON_DPAD_RIGHT,-1},{SDL_GAMEPAD_BUTTON_EAST,SDL_GAMEPAD_BUTTON_DPAD_UP},{SDL_GAMEPAD_BUTTON_SOUTH,-1},{SDL_GAMEPAD_BUTTON_WEST,-1},{SDL_GAMEPAD_BUTTON_NORTH,-1},{-1,-1},{-1,-1},{SDL_GAMEPAD_BUTTON_BACK,-1},{SDL_GAMEPAD_BUTTON_START,-1},{SDL_GAMEPAD_BUTTON_DPAD_DOWN,-1}}};}
+inline PadBindings default_pad_bindings(){return {{{SDL_GAMEPAD_BUTTON_DPAD_LEFT,-1},{SDL_GAMEPAD_BUTTON_DPAD_RIGHT,-1},{SDL_GAMEPAD_BUTTON_EAST,SDL_GAMEPAD_BUTTON_DPAD_UP},{SDL_GAMEPAD_BUTTON_SOUTH,-1},{SDL_GAMEPAD_BUTTON_WEST,-1},{SDL_GAMEPAD_BUTTON_NORTH,-1},{-1,-1},{-1,-1},{SDL_GAMEPAD_BUTTON_BACK,-1},{-1,-1},{SDL_GAMEPAD_BUTTON_DPAD_DOWN,-1}}};}
 using KeyBindings=std::array<std::array<SDL_Keycode,2>,action_count>;
 inline KeyBindings default_bindings(){return {{{SDLK_LEFT,0},{SDLK_RIGHT,0},{SDLK_UP,SDLK_SPACE},{SDLK_LCTRL,SDLK_LALT},{SDLK_RETURN,0},{SDLK_R,0},{SDLK_Q,0},{SDLK_S,0},{SDLK_SPACE,SDLK_TAB},{SDLK_P,0},{SDLK_DOWN,0}}};}
-inline constexpr std::array<const char*,action_count> action_names={"Links","Rechts","Springen / Hoch","Feuer","Bestaetigen","Neustart","Versuch aufgeben","Shop","Kartenaktion","Pause","Runter"};
 }
 
 namespace pinkie {

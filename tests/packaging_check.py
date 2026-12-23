@@ -13,7 +13,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 with tempfile.TemporaryDirectory(prefix="pinkie-package-check-") as directory:
     stage = Path(directory) / "stage"
-    for name in ["share/pinkie/fonts/DejaVuSans.ttf", "share/doc/pinkie-port/LICENSE", "share/pinkie/fonts/LICENSE", "share/doc/pinkie-port/licenses/RNC-MIT.txt", "bin/pinkie", "share/applications/pinkie.desktop", "share/icons/hicolor/scalable/apps/pinkie.svg"]:
+    for name in ["share/doc/pinkie-reborn/LICENSE", "share/doc/pinkie-reborn/licenses/reborn-kit.txt", "share/doc/pinkie-reborn/licenses/RNC-MIT.txt", "bin/pinkie-reborn", "share/applications/pinkie-reborn.desktop", "share/icons/hicolor/scalable/apps/pinkie-reborn.svg"]:
         path = stage / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("synthetic fixture")
@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix="pinkie-package-check-") as directory:
         assert "SDL3 license" in str(error)
     else:
         raise AssertionError("Package audit accepted a missing SDL3 license")
-    (stage / "share/doc/pinkie-port/licenses/SDL3-ZLIB.txt").write_text("synthetic license fixture")
+    (stage / "share/doc/pinkie-reborn/licenses/SDL3-ZLIB.txt").write_text("synthetic license fixture")
     module.audit(stage)
     for name in ["disk.adf", "music.MOD", "sprite.raw", "table.bin", "original.zip", "assets/private.txt"]:
         path = stage / name
@@ -46,6 +46,6 @@ with tempfile.TemporaryDirectory(prefix="pinkie-package-check-") as directory:
     output = Path(directory) / "uninstall.nsh"
     subprocess.run([sys.executable, str(project / "packaging/windows/uninstall_manifest.py"), str(stage), str(output)], check=True)
     commands = output.read_text()
-    assert 'Delete "$INSTDIR\\bin\\pinkie"' in commands
+    assert 'Delete "$INSTDIR\\bin\\pinkie-reborn"' in commands
     assert "RMDir /r" not in commands and "unrelated-user-file" not in commands
 print("Package data exclusions, absolute loader handling and precise uninstall list passed")

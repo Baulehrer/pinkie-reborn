@@ -90,6 +90,15 @@ const Bytes* find_shared_resource(const DiskSet& set, const std::string& name) {
     }
     return nullptr;
 }
+int identify_disk(std::span<const uint8_t> image, std::string& error) {
+    try {
+        Files files;
+        if(!read_adf(image,files,error)) return 0;
+        const int index=role(files);
+        validate(files,index);
+        error.clear();return index+1;
+    } catch(const std::exception& e) {error=e.what();return 0;}
+}
 bool read_disk_set(std::span<const AdfInput> inputs, DiskSet& output, std::string& error) {
     try {
         if(inputs.size()!=3) throw std::runtime_error("Select all three Pinkie game disks");

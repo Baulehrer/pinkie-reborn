@@ -1,7 +1,8 @@
 # Building Pinkie Reborn
 
-You need a C++20 compiler, CMake 3.20 or newer, SDL3, libopenmpt and FreeType.
-OpenGL is optional; the app also has a software fallback.
+You need a C++20 compiler, CMake 3.20 or newer, SDL3 3.4 and libopenmpt.
+The window, menus and picture filters come from the Reborn Kit. CMake finds it in a
+`reborn-kit` folder beside this one, or downloads it.
 
 ```sh
 cmake -S . -B build/public -DCMAKE_BUILD_TYPE=Release

@@ -1,5 +1,4 @@
 #include "save_slots.hpp"
-#include "control_help.hpp"
 #include "map_screen.hpp"
 #include <chrono>
 #include <stdexcept>
@@ -28,18 +27,10 @@ int main(){
     auto route=stage_route("S3L01");first.campaign.store_remaining(route->section,route->node,2);
     check(rescued_eggs(first.campaign)==2 && rescued_eggs(first.campaign,2)==2 && rescued_eggs(first.campaign,0)==0);
     check(progress_preview(first).find("2/150")!=std::string::npos);
-    Game game;Settings settings;settings.bindings[size_t(Action::Jump)]={SDLK_J,0};
-    auto help=control_help(game,settings,false,SDL_GAMEPAD_TYPE_STANDARD);
-    check(help.context=="Zu Fuss" && help.lines[2].find("J")!=std::string::npos);
-    game.player.mode=PlayerMode::Vehicle;help=control_help(game,settings,false,SDL_GAMEPAD_TYPE_STANDARD);
-    check(help.context=="Im Fahrzeug" && help.lines[2].find("Aussteigen")!=std::string::npos);
-    game.player.mode=PlayerMode::Current;check(control_help(game,settings,false,SDL_GAMEPAD_TYPE_STANDARD).context=="Im Wasser");
-    settings.pad_bindings[size_t(Action::Fire)]={SDL_GAMEPAD_BUTTON_NORTH,-1};
-    help=control_help(game,settings,true,SDL_GAMEPAD_TYPE_PS5);check(help.lines[3].find("Dreieck")!=std::string::npos && help.lines[0].find("Stick")!=std::string::npos);
-    game.map_open=true;help=control_help(game,settings,false,SDL_GAMEPAD_TYPE_STANDARD);check(help.context=="Weltkarte" && help.lines[4].find("Ein-/Aussteigen")!=std::string::npos);
+    Game game;game.map_open=true;
     Assets assets;game.assets=&assets;game.section_select=true;game.selected_section=2;game.campaign=first.campaign;
     const auto campaign_before=game.campaign.eggs;
-    std::vector<uint32_t> original,overlay;draw_map_screen(game,original);draw_map_screen(game,overlay,true);
+    std::vector<uint32_t> original,overlay;draw_map_screen(game,original);draw_map_screen(game,overlay,{true});
     check(original.size()==320*256 && original!=overlay);
     check(game.campaign.eggs==campaign_before);
     draw_map_screen(game,overlay);check(original==overlay);
