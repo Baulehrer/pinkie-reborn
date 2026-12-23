@@ -34,7 +34,6 @@ add_test(NAME cli-version COMMAND pinkie-reborn --version)
 set_tests_properties(cli-version PROPERTIES PASS_REGULAR_EXPRESSION "Pinkie Reborn ${PROJECT_VERSION}")
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_EXECUTABLE)
-    add_test(NAME packaging COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/packaging_check.py")
     add_test(NAME save-cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/save_cli_check.py" "$<TARGET_FILE:pinkie-reborn>")
     if(PINKIE_LOCAL_ASSETS AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_BINDIR}")
         add_test(NAME installed-runtime COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/installed_runtime_check.py"

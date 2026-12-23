@@ -1,0 +1,30 @@
+# libopenmpt plays the music: the installed one, or with REBORN_STATIC and in the browser built into the program.
+if(NOT REBORN_STATIC AND NOT EMSCRIPTEN)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(OPENMPT REQUIRED IMPORTED_TARGET libopenmpt)
+    add_library(pinkie_openmpt INTERFACE)
+    target_link_libraries(pinkie_openmpt INTERFACE PkgConfig::OPENMPT)
+    return()
+endif()
+include(FetchContent)
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+FetchContent_Declare(openmpt URL "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.9+release.autotools.tar.gz"
+    URL_HASH SHA256=d7ce84fd05d686c4bcf66af40eae857afa371442db60eeda3f874bd6cf6fc318 SOURCE_SUBDIR none)  # no CMakeLists.txt there
+FetchContent_MakeAvailable(openmpt)
+file(GLOB sources "${openmpt_SOURCE_DIR}/common/*.cpp" "${openmpt_SOURCE_DIR}/sounddsp/*.cpp" "${openmpt_SOURCE_DIR}/soundlib/*.cpp"
+    "${openmpt_SOURCE_DIR}/soundlib/plugins/*.cpp" "${openmpt_SOURCE_DIR}/soundlib/plugins/dmo/*.cpp")
+foreach(part c cxx ext_impl impl)
+    list(APPEND sources "${openmpt_SOURCE_DIR}/libopenmpt/libopenmpt_${part}.cpp")
+endforeach()
+add_library(pinkie_openmpt STATIC ${sources})
+target_compile_definitions(pinkie_openmpt PRIVATE LIBOPENMPT_BUILD)
+target_compile_options(pinkie_openmpt PRIVATE -w)
+target_include_directories(pinkie_openmpt PRIVATE "${openmpt_SOURCE_DIR}" "${openmpt_SOURCE_DIR}/src" "${openmpt_SOURCE_DIR}/common"
+    "${openmpt_SOURCE_DIR}/build/svn_version")
+target_include_directories(pinkie_openmpt SYSTEM INTERFACE "${openmpt_SOURCE_DIR}")
+if(WIN32)
+    target_compile_definitions(pinkie_openmpt PRIVATE _WIN32_WINNT=0x0A00)
+    target_link_libraries(pinkie_openmpt PRIVATE rpcrt4)
+endif()

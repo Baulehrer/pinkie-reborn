@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="24" fill="#242331"/>
-  <path d="M43 98V30h27c20 0 30 10 30 27S90 84 70 84H58v14zm15-29h11c10 0 16-4 16-12s-6-12-16-12H58z" fill="#f28cb9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6fd6"/><stop offset="1" stop-color="#2b2f6b"/></linearGradient></defs>
+  <rect width="512" height="512" rx="96" fill="url(#ground)"/>
+  <path d="M0 400q64-60 128 0t128 0 128 0 128 0v16a96 96 0 0 1-96 96H96a96 96 0 0 1-96-96z" fill="#4fae5a"/>
+  <svg x="76" y="46" width="360" height="360" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="shell" cx="0.36" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#ffd9c8"/><stop offset="0.45" stop-color="#f0937c"/><stop offset="1" stop-color="#a8443c"/>
+    </radialGradient>
+    <clipPath id="egg"><path d="M64 6c25 0 42 38 42 65 0 29-18 51-42 51S22 100 22 71C22 44 39 6 64 6z"/></clipPath>
+  </defs>
+  <path d="M64 6c25 0 42 38 42 65 0 29-18 51-42 51S22 100 22 71C22 44 39 6 64 6z" fill="url(#shell)"/>
+  <g clip-path="url(#egg)" fill="#1c8c88">
+    <circle cx="42" cy="46" r="10"/><circle cx="84" cy="36" r="7.500"/><circle cx="68" cy="68" r="12"/>
+    <circle cx="33" cy="82" r="8"/><circle cx="97" cy="76" r="9.500"/><circle cx="55" cy="105" r="10"/><circle cx="86" cy="105" r="6"/>
+  </g>
+  <path d="M64 6c25 0 42 38 42 65 0 29-18 51-42 51S22 100 22 71C22 44 39 6 64 6z" fill="none" stroke="#3a1414" stroke-width="4"/>
+</svg>
 </svg>
