@@ -18,7 +18,7 @@ if(MSVC)
     add_compile_options(/W4 /utf-8)
 else()
     add_compile_options(-Wall -Wextra -Wpedantic)
-    if(NOT REBORN_STATIC AND NOT EMSCRIPTEN)  # packages are built with many compilers, some warn without a reason
+    if(NOT REBORN_STATIC)  # packages are built with many compilers, some warn without a reason
         add_compile_options(-Werror)
     endif()
 endif()
@@ -46,19 +46,14 @@ target_link_libraries(pinkie_audio PUBLIC pinkie_core pinkie_openmpt)
 add_executable(pinkie-reborn src/main.cpp src/app.cpp)
 reborn_embed(pinkie-reborn pinkie_menu "mascot|resources/menu/mascot.png")
 target_link_libraries(pinkie-reborn PRIVATE pinkie_core pinkie_audio pinkie_import reborn::kit)
-if(EMSCRIPTEN)
-    include(packaging/web/application.cmake)
-endif()
-
 include(GNUInstallDirs)
-if(NOT EMSCRIPTEN)
-    reborn_package(pinkie-reborn NAME "Pinkie Reborn" SUMMARY "The Amiga platform game Pinkie from 1994, for the computers of today"
-        ICONS packaging/icons LICENSES LICENSE resources/licenses/libopenmpt-BSD.txt resources/licenses/Boost-BSL.txt resources/licenses/RNC-MIT.txt)
-    if(WIN32)
-        install(TARGETS pinkie-import RUNTIME DESTINATION . COMPONENT Game)
-    elseif(NOT APPLE)
-        install(TARGETS pinkie-import RUNTIME DESTINATION bin COMPONENT Game)
-    endif()
+reborn_package(pinkie-reborn NAME "Pinkie Reborn" SUMMARY "The Amiga platform game Pinkie from 1994, for the computers of today"
+    ICONS packaging/icons LICENSES LICENSE resources/licenses/libopenmpt-BSD.txt resources/licenses/Boost-BSL.txt resources/licenses/RNC-MIT.txt
+    WEB_STORE /persist WEB_ENV XDG_DATA_HOME=/persist/data)
+if(WIN32)
+    install(TARGETS pinkie-import RUNTIME DESTINATION . COMPONENT Game)
+elseif(NOT APPLE AND NOT EMSCRIPTEN)
+    install(TARGETS pinkie-import RUNTIME DESTINATION bin COMPONENT Game)
 endif()
 set(PINKIE_LOCAL_ASSETS "" CACHE PATH "Optional private s1 data pack for local testing")
 file(RELATIVE_PATH PINKIE_RELATIVE_ASSETS "${CMAKE_INSTALL_FULL_BINDIR}"

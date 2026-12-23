@@ -247,6 +247,14 @@ public:
     }
     void resetControls() override {keys_=default_bindings();pads_=default_pad_bindings();write_bindings();}
 
+#ifdef __EMSCRIPTEN__
+    std::vector<reborn::Link> links() override {
+        const auto file=slots_.path();
+        if(!std::filesystem::exists(file))return {};
+        return {{{"Download the saved game","Spielstand herunterladen"},file.string()}};
+    }
+#endif
+
     std::vector<Text> about() override {
         return {std::string(kTitle)+" " PINKIE_VERSION,
                 {"A native port of the Amiga game \"Pinkie\" (Millennium, 1994). The program is rewritten and follows the original "

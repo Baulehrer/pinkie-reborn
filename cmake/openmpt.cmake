@@ -1,5 +1,5 @@
 # libopenmpt plays the music: the installed one, or with REBORN_STATIC and in the browser built into the program.
-if(NOT REBORN_STATIC AND NOT EMSCRIPTEN)
+if(NOT REBORN_STATIC)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(OPENMPT REQUIRED IMPORTED_TARGET libopenmpt)
     add_library(pinkie_openmpt INTERFACE)
