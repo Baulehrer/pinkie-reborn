@@ -1,49 +1,86 @@
-# Pinkie Reborn 1.0
+# Pinkie Reborn
 
-A native port of the 1994 Amiga platform game **Pinkie**, with its colourful worlds, original artwork and music.
+The Amiga platform game *Pinkie* from 1994, on the computers of today. Rescue 150 dinosaur eggs in five worlds, on foot
+and in all kinds of vehicles.
 
-Enjoy modern display options and screen effects, adjustable sound, remappable keyboard controls and gamepad support. The original adventure remains at the heart of the game.
+![Start menu](docs/screenshots/start-menu.png)
 
-![Pinkie Reborn main menu](docs/screenshots/main-menu.png)
+| | |
+|---|---|
+| ![World 1](docs/screenshots/game-1.png) | ![The robots in blue](docs/screenshots/game-2.png) |
+| ![With the look Retro Plus](docs/screenshots/game-3.png) | ![The menu in the game](docs/screenshots/game-menu.png) |
 
-![World 3](docs/screenshots/world-3.png)
+## Features
 
-[More screenshots](docs/screenshots/)
+- The complete game with all levels, bosses, shops, the original title and the passwords.
+- Start menu and a menu in the running game, with keyboard, mouse or gamepad, in English and German.
+- Five looks: Original, Retro, Retro Plus (a curved television), Enhanced and Enhanced Plus, always at the full
+  resolution of your screen.
+- Original 4:3, whole pixels, or [widescreen 16:9](docs/WIDESCREEN.md) that shows more of the levels and boss arenas.
+- Three slots that [save by themselves](docs/SAVEGAMES.md), and continue where you stopped.
+- An optional list of the rescued eggs on the map. All keys and buttons can be changed.
+- Written anew, not emulated, and compared with the original program.
 
-## Your game disks
+## Download
 
-Original game data is **not included**. You need your own complete set of three Pinkie ADF disks.
+All packages are on the [releases page](../../releases).
 
-The disk reader recognises disk order automatically and has been checked against the local collection of original, crack and trainer variants. On first launch, select your disks or drop them into the import window. A [command-line importer](docs/IMPORT.md) is also available. Tested original, crack and trainer editions, including RNX, are supported.
+| System | Package |
+|---|---|
+| Windows 10 or newer | `windows-x86_64-setup.exe` (installer) or `windows-x86_64-portable.zip` |
+| Linux | `linux-x86_64.AppImage`: make it executable and start it, or `linux-x86_64.tar.xz` |
+| Linux on ARM64, for example Raspberry Pi | `linux-arm64.AppImage` or `linux-arm64.tar.xz` |
+| macOS 11 or newer | `macos-preview.zip`: a preview, not yet tested on a real Mac |
+| Browser | `web.html`: one file for a current Firefox, Chrome or Edge |
 
-## Releases
+The programs are not signed, so Windows and macOS warn about them. On Windows choose **More info**, then **Run anyway**;
+on macOS allow the program under **System Settings → Privacy & Security**.
 
-Builds for Linux, Windows and the browser are produced by
-[GitHub Actions](https://github.com/Baulehrer/pinkie-reborn/actions/workflows/native-builds.yml).
-Packaged releases appear on the [Releases page](https://github.com/Baulehrer/pinkie-reborn/releases).
+## Your disks
 
-Linux offers an AppImage and portable archives; Windows offers a portable ZIP
-and installer. The [browser version](docs/BROWSER.md) is a single HTML file:
-import your disks, then play. Your game data stays on your device.
+Original game data is **not included**. You need your own set of the three Pinkie disks as ADF files.
 
-Optional [16:9 widescreen](docs/WIDESCREEN.md) shows more of normal levels while
-keeping the original simulation. All five boss arenas are included; special screens retain their original format.
-
-![World 3 in widescreen](docs/screenshots/widescreen-wide.png)
-
-## Save and continue
-
-Three adventure slots keep your progress separate, with automatic checkpoints
-and a previous-save backup. Choose a slot under **Spielstaende** in the main menu. Choose **Spielstand fortsetzen**
-to continue. [Export/import](docs/SAVEGAMES.md) moves saves between desktop and browser.
-Gameplay pauses when the game loses focus; choose **Fortsetzen** to resume.
-The pause menu also offers optional egg tracking on the world map and control
-help showing your current key or gamepad bindings.
+Click **Disks** in the start menu or drop the files on the window. Names and order do not matter. The original release and
+the known variants work, see [the import](docs/IMPORT.md). Your files are never changed.
 
 ## Controls
 
-Use the in-game options to customise your keyboard, choose a controller and adjust picture and sound settings.
+| | Keyboard | Gamepad |
+|---|---|---|
+| Move | Left, right | D-pad or left stick |
+| Jump, up | Up or Space | B, D-pad or left stick |
+| Down | Down | D-pad or left stick |
+| Fire | Left Ctrl or left Alt | A |
+| Confirm | Enter | X |
+| Get in or out on the map | Space or Tab | Back |
+| Shop | S |  |
+| Restart | R | Y |
+| Give up the attempt | Q |  |
+| Pause | P |  |
+| Menu | Esc | Start |
+| Next look, fullscreen | F10, F11 | |
 
-## License
+Everything can be changed in the menu under **Controls**.
 
-The port's own code is available under the [MIT license](LICENSE). Original game data belongs to its respective rights holders and is not covered by that license. Bundled third-party resources retain their own licenses.
+## Build it yourself
+
+You need CMake 3.20 and a compiler for C++20.
+
+```sh
+cmake -B build -DREBORN_STATIC=ON
+cmake --build build --parallel
+build/pinkie-reborn
+```
+
+More in [docs/BUILDING.md](docs/BUILDING.md).
+
+## Licence
+
+The port's own code is under the [MIT licence](LICENSE). The original game, its data and the pictures of it in the
+screenshots belong to their owners and are not covered by it. Fonts and libraries keep their own free licences.
+
+## More Reborn ports
+
+[Enemy Reborn](https://github.com/Baulehrer/enemy-reborn) ·
+[Slamtilt Reborn](https://github.com/Baulehrer/slamtilt-reborn) ·
+[Reborn Kit](https://github.com/Baulehrer/reborn-kit)
