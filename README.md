@@ -30,7 +30,7 @@ All packages are on the [releases page](../../releases).
 | Windows 10 or newer | `windows-x86_64-setup.exe` (installer) or `windows-x86_64-portable.zip` |
 | Linux | `linux-x86_64.AppImage`: make it executable and start it, or `linux-x86_64.tar.xz` |
 | Linux on ARM64, for example Raspberry Pi | `linux-arm64.AppImage` or `linux-arm64.tar.xz` |
-| macOS 11 or newer | `macos-preview.zip`: a preview, not yet tested on a real Mac |
+| macOS 11 or newer | `macos-preview.zip`: a preview, so far only tested on the virtual Macs of GitHub |
 | Browser | `web.html`: one file for a current Firefox, Chrome or Edge |
 
 The programs are not signed, so Windows and macOS warn about them. On Windows choose **More info**, then **Run anyway**;

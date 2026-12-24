@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   packages:
-    uses: Baulehrer/reborn-kit/.github/workflows/port.yml@v1.0.0
+    uses: Baulehrer/reborn-kit/.github/workflows/port.yml@v1.0.1
     permissions:
       contents: write
     with:
