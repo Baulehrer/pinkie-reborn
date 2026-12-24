@@ -36,6 +36,9 @@ All packages are on the [releases page](../../releases).
 The programs are not signed, so Windows and macOS warn about them. On Windows choose **More info**, then **Run anyway**;
 on macOS allow the program under **System Settings → Privacy & Security**.
 
+The browser version needs no installation and no server: open the file and play. Settings, saved games and imported files
+stay in your browser, nothing is uploaded.
+
 ## Your disks
 
 Original game data is **not included**. You need your own set of the three Pinkie disks as ADF files.
@@ -82,5 +85,7 @@ screenshots belong to their owners and are not covered by it. Fonts and librarie
 ## More Reborn ports
 
 [Enemy Reborn](https://github.com/Baulehrer/enemy-reborn) ·
+[Hillsea Lido Reborn](https://github.com/Baulehrer/hillsea-lido-reborn) ·
 [Slamtilt Reborn](https://github.com/Baulehrer/slamtilt-reborn) ·
+[Universal Warrior Reborn](https://github.com/Baulehrer/universal-warrior-reborn) ·
 [Reborn Kit](https://github.com/Baulehrer/reborn-kit)

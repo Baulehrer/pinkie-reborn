@@ -24,20 +24,16 @@ cmake --build build/static --target package-files
 ```
 
 writes the packages for this system to `build/static/packages`. The packages on the releases page are made by GitHub, see
-[packages.yml](../.github/workflows/packages.yml): Linux in Ubuntu 22.04, Windows with MinGW in Debian 12, macOS on a Mac.
+[packages.yml](../.github/workflows/packages.yml): Linux in Ubuntu 22.04, Windows with MinGW in Debian 12, macOS on a Mac,
+the browser version with Emscripten.
 The same script works at home in a container:
 
 ```sh
 sh ../reborn-kit/packaging/build.sh linux
-```
-
-A tag like `v1.0.0` prepares a release as a draft, with the text of that version from
-[CHANGELOG.md](../CHANGELOG.md).
-
-## Browser version
-
-```sh
 sh ../reborn-kit/packaging/build.sh web   # in the container emscripten/emsdk:4.0.20
 ```
 
-writes one HTML file to `build/web/packages`. More about it in [BROWSER.md](BROWSER.md).
+`web` writes the browser version, one HTML file with everything inside. More about it in [BROWSER.md](BROWSER.md).
+
+A tag like `v1.0.0` prepares a release as a draft, with the text of that version from
+[CHANGELOG.md](../CHANGELOG.md).
