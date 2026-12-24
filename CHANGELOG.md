@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — not released yet
+## 1.0.0 — 2026-12-24
 
 - The complete game: all worlds, levels, boss arenas, shops, the original title, passwords and the ending.
 - Start menu and a menu in the running game (Esc, or Start on the gamepad), shared with the other Reborn ports: saved games,
